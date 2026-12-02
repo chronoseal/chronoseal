@@ -1,0 +1,348 @@
+{
+  "description": "Single-call scoring cases. status: 2 = RESOLVED, 3 = VOID.",
+  "cases": [
+    {
+      "probUpBps": 7200,
+      "startAnswer": "100000",
+      "endAnswer": "101000",
+      "status": 2,
+      "score": "17160000"
+    },
+    {
+      "probUpBps": 7200,
+      "startAnswer": "100000",
+      "endAnswer": "99000",
+      "status": 2,
+      "score": "-26840000"
+    },
+    {
+      "probUpBps": 3000,
+      "startAnswer": "250000000000",
+      "endAnswer": "251000000000",
+      "status": 2,
+      "score": "-24000000"
+    },
+    {
+      "probUpBps": 5000,
+      "startAnswer": "1",
+      "endAnswer": "2",
+      "status": 2,
+      "score": "0"
+    },
+    {
+      "probUpBps": 100,
+      "startAnswer": "5000",
+      "endAnswer": "6000",
+      "status": 2,
+      "score": "-73010000"
+    },
+    {
+      "probUpBps": 9900,
+      "startAnswer": "5000",
+      "endAnswer": "6000",
+      "status": 2,
+      "score": "24990000"
+    },
+    {
+      "probUpBps": 100,
+      "startAnswer": "6000",
+      "endAnswer": "5000",
+      "status": 2,
+      "score": "24990000"
+    },
+    {
+      "probUpBps": 9900,
+      "startAnswer": "6000",
+      "endAnswer": "5000",
+      "status": 2,
+      "score": "-73010000"
+    },
+    {
+      "probUpBps": 6500,
+      "startAnswer": "42000",
+      "endAnswer": "42000",
+      "status": 3,
+      "score": "0"
+    },
+    {
+      "probUpBps": 9444,
+      "startAnswer": "81977287437914736114",
+      "endAnswer": "81977287437914736114",
+      "status": 3,
+      "score": "0"
+    },
+    {
+      "probUpBps": 3992,
+      "startAnswer": "53544242611606960673",
+      "endAnswer": "44355423971997242648",
+      "status": 2,
+      "score": "9063936"
+    },
+    {
+      "probUpBps": 405,
+      "startAnswer": "19263020172975211445",
+      "endAnswer": "60317755684470715192",
+      "status": 2,
+      "score": "-67064025"
+    },
+    {
+      "probUpBps": 6504,
+      "startAnswer": "52646147855149566207",
+      "endAnswer": "64524367212557884491",
+      "status": 2,
+      "score": "12777984"
+    },
+    {
+      "probUpBps": 2272,
+      "startAnswer": "70444071328425536493",
+      "endAnswer": "16075586246087836928",
+      "status": 2,
+      "score": "19838016"
+    },
+    {
+      "probUpBps": 9176,
+      "startAnswer": "47737951655888520885",
+      "endAnswer": "44868884279185652023",
+      "status": 2,
+      "score": "-59198976"
+    },
+    {
+      "probUpBps": 1562,
+      "startAnswer": "46376359200752681757",
+      "endAnswer": "51312030825458002677",
+      "status": 2,
+      "score": "-46199844"
+    },
+    {
+      "probUpBps": 3144,
+      "startAnswer": "16099924405115738083",
+      "endAnswer": "88809609662943008401",
+      "status": 2,
+      "score": "-22004736"
+    },
+    {
+      "probUpBps": 3980,
+      "startAnswer": "67377902828163475385",
+      "endAnswer": "33286301111002535979",
+      "status": 2,
+      "score": "9159600"
+    },
+    {
+      "probUpBps": 9479,
+      "startAnswer": "74571767171271066775",
+      "endAnswer": "17212011588590664195",
+      "status": 2,
+      "score": "-64851441"
+    },
+    {
+      "probUpBps": 1288,
+      "startAnswer": "71992152816862669046",
+      "endAnswer": "37231081514462757692",
+      "status": 2,
+      "score": "23341056"
+    },
+    {
+      "probUpBps": 1800,
+      "startAnswer": "45147515500543357568",
+      "endAnswer": "76952736045510879467",
+      "status": 2,
+      "score": "-42240000"
+    },
+    {
+      "probUpBps": 1627,
+      "startAnswer": "81366636101171988411",
+      "endAnswer": "31000567729191674099",
+      "status": 2,
+      "score": "22352871"
+    },
+    {
+      "probUpBps": 6311,
+      "startAnswer": "61208049792548197189",
+      "endAnswer": "61208049792548197189",
+      "status": 3,
+      "score": "0"
+    },
+    {
+      "probUpBps": 7302,
+      "startAnswer": "9009264881591849354",
+      "endAnswer": "3001249079505414217",
+      "status": 2,
+      "score": "-28319204"
+    },
+    {
+      "probUpBps": 6618,
+      "startAnswer": "57257667364610595533",
+      "endAnswer": "45166563771963639182",
+      "status": 2,
+      "score": "-18797924"
+    },
+    {
+      "probUpBps": 2241,
+      "startAnswer": "13134398299469315077",
+      "endAnswer": "90423518079543081688",
+      "status": 2,
+      "score": "-35202081"
+    },
+    {
+      "probUpBps": 3416,
+      "startAnswer": "75816352402849708691",
+      "endAnswer": "99665764548005515558",
+      "status": 2,
+      "score": "-18349056"
+    },
+    {
+      "probUpBps": 5278,
+      "startAnswer": "84588665065760892120",
+      "endAnswer": "32672673380039585378",
+      "status": 2,
+      "score": "-2857284"
+    },
+    {
+      "probUpBps": 2599,
+      "startAnswer": "41244460194058790657",
+      "endAnswer": "40724981360474958401",
+      "status": 2,
+      "score": "18245199"
+    },
+    {
+      "probUpBps": 3989,
+      "startAnswer": "54194497742968671190",
+      "endAnswer": "10706902458190051995",
+      "status": 2,
+      "score": "9087879"
+    },
+    {
+      "probUpBps": 2286,
+      "startAnswer": "92497468538483803284",
+      "endAnswer": "92635262582536052336",
+      "status": 2,
+      "score": "-34505796"
+    },
+    {
+      "probUpBps": 2838,
+      "startAnswer": "23907435227430899735",
+      "endAnswer": "7347679221601500006",
+      "status": 2,
+      "score": "16945756"
+    },
+    {
+      "probUpBps": 8853,
+      "startAnswer": "98354805355693280864",
+      "endAnswer": "33632481150749205253",
+      "status": 2,
+      "score": "-53375609"
+    },
+    {
+      "probUpBps": 3692,
+      "startAnswer": "80149351247782690046",
+      "endAnswer": "73530006577702617640",
+      "status": 2,
+      "score": "11369136"
+    },
+    {
+      "probUpBps": 1651,
+      "startAnswer": "51544692338829350387",
+      "endAnswer": "64387646760302257000",
+      "status": 2,
+      "score": "-44705801"
+    },
+    {
+      "probUpBps": 9171,
+      "startAnswer": "164747771858701732",
+      "endAnswer": "164747771858701732",
+      "status": 3,
+      "score": "0"
+    },
+    {
+      "probUpBps": 9336,
+      "startAnswer": "77235416155006365995",
+      "endAnswer": "88086703187375446767",
+      "status": 2,
+      "score": "24559104"
+    },
+    {
+      "probUpBps": 9432,
+      "startAnswer": "59028864550268600060",
+      "endAnswer": "8341631402908399",
+      "status": 2,
+      "score": "-63962624"
+    },
+    {
+      "probUpBps": 2254,
+      "startAnswer": "93648889384137820807",
+      "endAnswer": "49736539393577039612",
+      "status": 2,
+      "score": "19919484"
+    },
+    {
+      "probUpBps": 8982,
+      "startAnswer": "71070749074866474659",
+      "endAnswer": "53814884248653535371",
+      "status": 2,
+      "score": "-55676324"
+    },
+    {
+      "probUpBps": 1186,
+      "startAnswer": "21846235421691061649",
+      "endAnswer": "62959018118604108572",
+      "status": 2,
+      "score": "-52686596"
+    },
+    {
+      "probUpBps": 9311,
+      "startAnswer": "49469852595194472282",
+      "endAnswer": "3989934817773517520",
+      "status": 2,
+      "score": "-61694721"
+    },
+    {
+      "probUpBps": 2314,
+      "startAnswer": "39524050366103817368",
+      "endAnswer": "71472982034270516430",
+      "status": 2,
+      "score": "-34074596"
+    },
+    {
+      "probUpBps": 5562,
+      "startAnswer": "92275532468727190517",
+      "endAnswer": "8775098661204810105",
+      "status": 2,
+      "score": "-5935844"
+    },
+    {
+      "probUpBps": 6151,
+      "startAnswer": "88282992419680807858",
+      "endAnswer": "78360987146176454930",
+      "status": 2,
+      "score": "-12834801"
+    },
+    {
+      "probUpBps": 1571,
+      "startAnswer": "27291285962213274349",
+      "endAnswer": "31319577752429646730",
+      "status": 2,
+      "score": "-46048041"
+    },
+    {
+      "probUpBps": 6062,
+      "startAnswer": "7014478389709057173",
+      "endAnswer": "22060058624358921042",
+      "status": 2,
+      "score": "9492156"
+    },
+    {
+      "probUpBps": 4152,
+      "startAnswer": "66885393301593945073",
+      "endAnswer": "66804946020847308028",
+      "status": 2,
+      "score": "7760896"
+    },
+    {
+      "probUpBps": 2604,
+      "startAnswer": "89089541741662977338",
+      "endAnswer": "89089541741662977338",
+      "status": 3,
+      "score": "0"
+    }
+  ]
+}

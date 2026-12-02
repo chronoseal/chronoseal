@@ -1,0 +1,4 @@
+{
+  "description": "Assets registered at deployment. Every feed and token address must be copied from the official Chainlink and Robinhood Chain pages and checked onchain before review. Deployment refuses to run while this list is empty.",
+  "assets": []
+}

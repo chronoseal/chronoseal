@@ -1,0 +1,269 @@
+{
+  "description": "keccak256(abi.encode(chainId, callBook, channelId, assetId, probUpBps, salt)).",
+  "cases": [
+    {
+      "chainId": 31337,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "9382459213443693486",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 5144,
+      "salt": "0x9a78c1787c4539483ba6f65dd75d1e270ffa2b910da1482309fae27b2fee5388",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"9382459213443693486\",\"probUpBps\":5144,\"salt\":\"0x9a78c1787c4539483ba6f65dd75d1e270ffa2b910da1482309fae27b2fee5388\",\"v\":1}",
+      "commitment": "0x45fccfe86765e7e3df56f241f42a2d207b0185ffede52edb1ec349929bcaf432"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "18105811845227243975",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 6909,
+      "salt": "0x5ded74c9d1e5d39a6c0f05348d7dc163328a88919815fb1bf9d0d4332c6f2a5b",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"18105811845227243975\",\"probUpBps\":6909,\"salt\":\"0x5ded74c9d1e5d39a6c0f05348d7dc163328a88919815fb1bf9d0d4332c6f2a5b\",\"v\":1}",
+      "commitment": "0x0e3e4fad8f565baf1e296ee2bc9666d6260954373e921924794845ab312e6c45"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "10325954933261641407",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 9241,
+      "salt": "0x0efd0fa09ef4a48483a7d10ddf25b361f0940c2b3da400cfe484132ac97d0e42",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"10325954933261641407\",\"probUpBps\":9241,\"salt\":\"0x0efd0fa09ef4a48483a7d10ddf25b361f0940c2b3da400cfe484132ac97d0e42\",\"v\":1}",
+      "commitment": "0x9350056440ded9ddf2ef202add1a5c0c47b415300a837b13cc1151a44c683af1"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "2850784978725278362",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 5487,
+      "salt": "0xf3e5e78cf46ed414215162743113d35183dcef1890240669c1a4bb51d40ee8ec",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"2850784978725278362\",\"probUpBps\":5487,\"salt\":\"0xf3e5e78cf46ed414215162743113d35183dcef1890240669c1a4bb51d40ee8ec\",\"v\":1}",
+      "commitment": "0xe19c1ac44d198495e716fd2debb30333b39c4f5c6d8e23ecdce7a4be184c3652"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "10085631298669652738",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 7237,
+      "salt": "0x80e31e2fa024b11949fe973ddfd6e77c40cc49ba51659585e2c7dd5954f7fce5",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"10085631298669652738\",\"probUpBps\":7237,\"salt\":\"0x80e31e2fa024b11949fe973ddfd6e77c40cc49ba51659585e2c7dd5954f7fce5\",\"v\":1}",
+      "commitment": "0xded44456f2471de45e51a16401eed62d2c311096722509738974b13e66b0369c"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "5833352076599645575",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 2102,
+      "salt": "0x744d9643c3c583f72fac628ecf42efa879c16fc38609e26f2e1d1cc51b9d6e9a",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"5833352076599645575\",\"probUpBps\":2102,\"salt\":\"0x744d9643c3c583f72fac628ecf42efa879c16fc38609e26f2e1d1cc51b9d6e9a\",\"v\":1}",
+      "commitment": "0x8af7b65ebcf01a0135272675e167f4596432504360b656aa3458b834dec2602a"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "6704200279176082022",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 8646,
+      "salt": "0xa243931009fd52a79606a595c16a5270bf7f52a09a053722e049efb31c8d5fed",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"6704200279176082022\",\"probUpBps\":8646,\"salt\":\"0xa243931009fd52a79606a595c16a5270bf7f52a09a053722e049efb31c8d5fed\",\"v\":1}",
+      "commitment": "0xfa756c95bfee19e9ae08eddbd19c581e58e29db7d023b43fdaf3e15fcca79a45"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "11975380675751483712",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 2549,
+      "salt": "0x617ed18341b7be45ff2ab4ecc401fbce8e7056978c18b17a40a4bb93e6cf7647",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"11975380675751483712\",\"probUpBps\":2549,\"salt\":\"0x617ed18341b7be45ff2ab4ecc401fbce8e7056978c18b17a40a4bb93e6cf7647\",\"v\":1}",
+      "commitment": "0xecbd9e34e03264a30291a93f1b39fa3214d06e58e571ee0b2d87bef015ca9e17"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "10501589104374582605",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 4374,
+      "salt": "0xbc94d0efda9022db00ad5946b576971de5622013d006c03a240ff7ec47858740",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"10501589104374582605\",\"probUpBps\":4374,\"salt\":\"0xbc94d0efda9022db00ad5946b576971de5622013d006c03a240ff7ec47858740\",\"v\":1}",
+      "commitment": "0x367e32a7bf672eec490f5da9678797a4656b40dd7e608211877a7ab338edc813"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "18066780915028459764",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 7331,
+      "salt": "0x53ce900565ce791bf1a92a48f89cc814a007dc4293d97df244de0d2dc0247e10",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"18066780915028459764\",\"probUpBps\":7331,\"salt\":\"0x53ce900565ce791bf1a92a48f89cc814a007dc4293d97df244de0d2dc0247e10\",\"v\":1}",
+      "commitment": "0x425f5cd019a6cea58e31a8f9d5741a35cad24afe680afc95c74cc8c4d4106a3c"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "3654163918574899621",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 7591,
+      "salt": "0x28fdc900cb62f97f3810a3c9b019d1cf7be9bd3053f0ef60a4c04219eaa96cd7",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"3654163918574899621\",\"probUpBps\":7591,\"salt\":\"0x28fdc900cb62f97f3810a3c9b019d1cf7be9bd3053f0ef60a4c04219eaa96cd7\",\"v\":1}",
+      "commitment": "0xe69a88fed0327231ddb1526756a23548d3c3cb2ec1c0766667ae4484070e0ca3"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "3802015069177060278",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 7020,
+      "salt": "0xb506e808012a7eaac0c98936f3d00d2553ed1bada6128d870785d861f506b23b",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"3802015069177060278\",\"probUpBps\":7020,\"salt\":\"0xb506e808012a7eaac0c98936f3d00d2553ed1bada6128d870785d861f506b23b\",\"v\":1}",
+      "commitment": "0x6f266c43d563d9eaee363ea9b83d6f4a131495213f15a450976cde6f754534a1"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "6454634967854025744",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 6222,
+      "salt": "0x9ec3228f847e5a491f88b79bc637e39f6a3f118bcdb30141b87ef99c2fe50cbe",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"6454634967854025744\",\"probUpBps\":6222,\"salt\":\"0x9ec3228f847e5a491f88b79bc637e39f6a3f118bcdb30141b87ef99c2fe50cbe\",\"v\":1}",
+      "commitment": "0xa821c50c31c0b737c770ed4cf9efdb32fb7686b6036b46225be9c641ca9298c6"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "10939870002040827419",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 1551,
+      "salt": "0x2bd4648a91ab2a6ae87a7ed37f1baa7084669698005a59d134ad35f55e2b017a",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"10939870002040827419\",\"probUpBps\":1551,\"salt\":\"0x2bd4648a91ab2a6ae87a7ed37f1baa7084669698005a59d134ad35f55e2b017a\",\"v\":1}",
+      "commitment": "0x648e7f765fe467d19aa3044bc9bf42553654cc69e64d68aa1dff11a82bf64d52"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "2469890152167269771",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 110,
+      "salt": "0xa9c1ba3eff35bfb2820e34a2df2eb682fda8febeb0c007c0059a1727fec5ad0f",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"2469890152167269771\",\"probUpBps\":110,\"salt\":\"0xa9c1ba3eff35bfb2820e34a2df2eb682fda8febeb0c007c0059a1727fec5ad0f\",\"v\":1}",
+      "commitment": "0xf3e86076bcf0516c17ccc722273bf326bd9a8705791fe173b3f06aa823c7372e"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "4267106720852044029",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 2346,
+      "salt": "0xe1ea231956c9d2d70efe23159d8584593971ffd8d1846e99790f40dc54e3d803",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"4267106720852044029\",\"probUpBps\":2346,\"salt\":\"0xe1ea231956c9d2d70efe23159d8584593971ffd8d1846e99790f40dc54e3d803\",\"v\":1}",
+      "commitment": "0x386f6f4457aca46783099c38bbf9301e5499cbe3701ffa9d672ee3330c23516b"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "15268651517678828015",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 3390,
+      "salt": "0x4b93194f27aee62c523b055a7676b38b68c3d4bc7ee27de16600738bf91c725d",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"15268651517678828015\",\"probUpBps\":3390,\"salt\":\"0x4b93194f27aee62c523b055a7676b38b68c3d4bc7ee27de16600738bf91c725d\",\"v\":1}",
+      "commitment": "0x3185013bf33045fe27ba1b8a12ae0abb9f23148e07d764dba5094e0e61a9b946"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "11827733236417620450",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 6911,
+      "salt": "0x6ae78b8c5d491bf4fd219edd83d6592d22fc4d6bfe5dcde718084db4aa1ab8bf",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"11827733236417620450\",\"probUpBps\":6911,\"salt\":\"0x6ae78b8c5d491bf4fd219edd83d6592d22fc4d6bfe5dcde718084db4aa1ab8bf\",\"v\":1}",
+      "commitment": "0x6647d7eb3dc637a93a1544141fc3e20875096732bcee6f96036aaca1f4cda67b"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "11079055070292032007",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 3952,
+      "salt": "0x2690f662eb42d0a73fccb07e5e3086375193c24fd2fe1d677190eba34672cac3",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"11079055070292032007\",\"probUpBps\":3952,\"salt\":\"0x2690f662eb42d0a73fccb07e5e3086375193c24fd2fe1d677190eba34672cac3\",\"v\":1}",
+      "commitment": "0xf0b8850d22177c477fe26cc6502b1416ad8835329e57f8792662d6dd09b1cd95"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "3466048754109183035",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 7385,
+      "salt": "0xfd2ba06c68a578dafb61a57a9135a1c167c499886d70ae853530685273022f07",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"3466048754109183035\",\"probUpBps\":7385,\"salt\":\"0xfd2ba06c68a578dafb61a57a9135a1c167c499886d70ae853530685273022f07\",\"v\":1}",
+      "commitment": "0x235b3051570c3ab9a7ae9074d5a18d13f39d554df666efca93c2d133a5bd0913"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "4105148802943338402",
+      "symbol": "ETH/USD",
+      "assetId": "0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45",
+      "probUpBps": 8215,
+      "salt": "0x2af374d51cbe054949800302c5877db6cae304e4bbd1250dce22c92f00164046",
+      "plaintext": "{\"assetId\":\"0x0b43555ace6b39aae1b894097d0a9fc17f504c62fea598fa206cc6f5088e6e45\",\"channelId\":\"4105148802943338402\",\"probUpBps\":8215,\"salt\":\"0x2af374d51cbe054949800302c5877db6cae304e4bbd1250dce22c92f00164046\",\"v\":1}",
+      "commitment": "0x440080e0b5af584ceb981ce282b8e89b64f8f4fe439536e7a7addb4c8c6f4ac3"
+    },
+    {
+      "chainId": 31337,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "3745599810046916181",
+      "symbol": "BTC/USD",
+      "assetId": "0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489",
+      "probUpBps": 4049,
+      "salt": "0x8cb987d2c7f8de2a2f7ecf126855337473675973d8183a0debc7126c07aa17b1",
+      "plaintext": "{\"assetId\":\"0xee62665949c883f9e0f6f002eac32e00bd59dfe6c34e92a91c37d6a8322d6489\",\"channelId\":\"3745599810046916181\",\"probUpBps\":4049,\"salt\":\"0x8cb987d2c7f8de2a2f7ecf126855337473675973d8183a0debc7126c07aa17b1\",\"v\":1}",
+      "commitment": "0xc97a31befa5371dee836347d8b38ccc25cff7d1c4e65f2cbc8999710c1d0a654"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x1111111111111111111111111111111111111111",
+      "channelId": "9100831187997225095",
+      "symbol": "NVDA",
+      "assetId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "probUpBps": 3893,
+      "salt": "0xf7ffeb71dba4b103924c5da1c3c2a4624acc6b7b9650de1acf5d76cb8d2bf2ef",
+      "plaintext": "{\"assetId\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"channelId\":\"9100831187997225095\",\"probUpBps\":3893,\"salt\":\"0xf7ffeb71dba4b103924c5da1c3c2a4624acc6b7b9650de1acf5d76cb8d2bf2ef\",\"v\":1}",
+      "commitment": "0x126153b57d10d70acae9125184ef2b6821b10e59ec6fabc26943a9ca41fc96dc"
+    },
+    {
+      "chainId": 4663,
+      "callBook": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+      "channelId": "18285409027806079308",
+      "symbol": "TSLA",
+      "assetId": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "probUpBps": 8028,
+      "salt": "0xc0133fd03824e2f1051a32c909a1483c2cdeafc4bf55bf1d93703c04393f7e52",
+      "plaintext": "{\"assetId\":\"0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2\",\"channelId\":\"18285409027806079308\",\"probUpBps\":8028,\"salt\":\"0xc0133fd03824e2f1051a32c909a1483c2cdeafc4bf55bf1d93703c04393f7e52\",\"v\":1}",
+      "commitment": "0xef2a4ee0383aec4d02ab635c1953333b20a0d6a252fd3676ad5f4d0d5a1be3e1"
+    }
+  ]
+}

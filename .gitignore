@@ -1,0 +1,28 @@
+node_modules/
+dist/
+out/
+cache/
+coverage/
+.turbo/
+*.log
+.DS_Store
+Thumbs.db
+
+# environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+broadcast/
+
+# local guard data (never committed)
+.guard/denylist.txt
+
+# assistant and editor folders
+.claude/
+CLAUDE.md
+.cursor/
+.vscode/
+.idea/

@@ -1,0 +1,1 @@
+# Email domains allowed in the repository (project contact addresses only). One per line.
