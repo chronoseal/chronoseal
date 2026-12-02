@@ -118,7 +118,7 @@ jobs:
         run: forge coverage --report summary --no-match-coverage "(test|script)/"
       - name: Slither
         run: |
-          python3 -m pip install --user --break-system-packages slither-analyzer==0.11.3
+          python3 -m pip install --user --break-system-packages slither-analyzer==0.11.6
           export PATH="$HOME/.local/bin:$PATH"
           forge build --build-info --skip test --skip script
           slither . --foundry-ignore-compile --exclude-informational --exclude-low --filter-paths "node_modules|test|script" --fail-medium
