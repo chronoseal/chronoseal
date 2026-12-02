@@ -219,7 +219,16 @@ function scanCi(base, head) {
     if (!isBinary(buf)) checkContent(f, buf.toString("utf8"));
   }
   if (head) {
-    const range = base && !/^0+$/.test(base) ? `${base}..${head}` : head;
+    // After a replaced (force-pushed) branch tip the old base no longer exists: check all of head's history.
+    let range = head;
+    if (base && !/^0+$/.test(base)) {
+      try {
+        git("cat-file", "-e", `${base}^{commit}`);
+        range = `${base}..${head}`;
+      } catch {
+        range = head;
+      }
+    }
     const shas = git("rev-list", range).split("\n").filter(Boolean);
     for (const sha of shas) checkCommit(sha);
   }
