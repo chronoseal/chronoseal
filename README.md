@@ -12,7 +12,9 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `packages/contracts` | `ChronosealConfig`, `CallBook`, `SubscriptionEscrow` (Solidity 0.8.28, Foundry) |
 | `packages/chain` | Robinhood Chain definition, contract ABIs, reads, simulated writes, Chainlink round search |
 | `packages/db` | Postgres schema and migrations (Drizzle) |
-| `apps/worker` | Indexer with reorg handling, keepers (resolve, expire, close, settle) and record statistics |
+| `packages/outbound` | Public-address-only HTTPS requests, webhook signing, the webhook outbox and its dispatcher |
+| `apps/worker` | Indexer with reorg handling, keepers (resolve, expire, close, settle), record statistics, webhook delivery and channel metadata checks |
+| `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/testkit` | Local Anvil chain with the contracts and mock feeds, for integration tests |
 | `fixtures` | Shared test vectors. TypeScript, Solidity and Python must all produce exactly these values |
 | `scripts/guard.mjs` | Repository guard used by the git hooks and CI |
@@ -29,11 +31,11 @@ pnpm install          # also points git at the hooks in .githooks
 pnpm --filter @chronoseal/core test
 cd packages/contracts && forge test && cd ../..
 pnpm --filter @chronoseal/chain abis        # after contract changes: regenerate ABIs
-for p in packages/testkit packages/db apps/worker; do (cd $p && pnpm exec vitest run --no-file-parallelism); done
+for p in packages/testkit packages/db packages/outbound apps/worker apps/api; do (cd $p && pnpm exec vitest run --no-file-parallelism); done
 ```
 
-The chain, database and worker tests start a local Anvil chain (chain ID 4663) with mock feeds and use an
-in-process Postgres, so they need Foundry but no other services.
+The chain, database, worker and API tests start a local Anvil chain (chain ID 4663) with mock feeds and use an
+in-process Postgres, so they need Foundry but no other services. Set `REDIS_URL` to also run the Redis tests.
 
 ## Worker
 
@@ -46,6 +48,23 @@ DATABASE_URL=... RPC_HTTP_URL_PRIMARY=... KEEPER_PRIVATE_KEY=... node apps/worke
 Run one worker per keeper key. Every keeper action is a permissionless contract call, so resolution and
 settlement still work for anyone if the worker stops. `node apps/worker/dist/rebuild.js` rebuilds every table
 from the indexed event log.
+
+Set `WEBHOOK_SECRET_KEK` (the same value as the API's) to turn on webhook delivery.
+
+## API
+
+```sh
+pnpm turbo run build --filter=@chronoseal/api
+node apps/api/dist/main.js        # reads the variables listed under "API" in .env.example
+```
+
+The API serves its OpenAPI document at `/v1/openapi.json`. It never decrypts anything: deliveries are sealed
+boxes to each subscriber's key, and the time-locked calls open on their own at the horizon. Signed-in
+endpoints accept the browser session cookie or `Authorization: Bearer <token>` from agent sign-in; every
+`/v1/me` query is scoped to the signed-in address in SQL. Webhook receivers should check
+`Chronoseal-Signature` (`t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + body)>`), reject signatures older than
+five minutes, and treat `Chronoseal-Delivery` as an idempotency key. Chain-derived events arrive twice:
+first with `"finality": "soft"`, then again with `"final"` and the same id suffixed `:final`.
 
 After changing scoring or encoding code in `packages/core`, regenerate the fixtures with `pnpm fixtures`
 and make sure the contract tests still pass. CI fails if the committed fixtures are out of date.
@@ -80,4 +99,5 @@ markers and tool attributions. Private terms go in `.guard/denylist.txt` (never 
 ## Branches
 
 `dev` and `main` are protected: changes arrive only through pull requests with passing CI and signed commits.
-Pull requests are squash-merged so every commit on a public branch is created at merge time.
+Each pull request carries one signed commit on top of `dev`; once CI passes, `dev` is fast-forwarded to exactly
+that commit, so what lands is what was reviewed and tested.

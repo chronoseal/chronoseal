@@ -17,6 +17,8 @@ import {
 } from "@chronoseal/db";
 import type { Logger } from "pino";
 import { EventDecoder, type DecodedEvent } from "./decode.js";
+import { dropOrphanedWebhookEvents, promoteWebhookEvents } from "@chronoseal/outbound";
+import { notifyEvent } from "./notify.js";
 import { applyEvent, promoteFinality, type StoredEvent } from "./projections.js";
 import type { Tx } from "../types.js";
 
@@ -126,7 +128,10 @@ export class Indexer {
             })
             .onConflictDoNothing()
             .returning({ tx: chainEvents.txHash });
-          if (inserted.length) await applyEvent(tx, stored);
+          if (inserted.length) {
+            await applyEvent(tx, stored);
+            await notifyEvent(tx, stored, d.logIndex);
+          }
         }
         for (const h of headers) {
           await tx.insert(indexedBlocks).values(h).onConflictDoUpdate({ target: indexedBlocks.blockNumber, set: h });
@@ -140,6 +145,7 @@ export class Indexer {
     await this.db.transaction(async (tx) => {
       await tx.update(chainEvents).set({ finality: "final" }).where(sql`${chainEvents.finality} = 'soft' and ${chainEvents.blockNumber} <= ${finalized}`);
       await promoteFinality(tx, finalized);
+      await promoteWebhookEvents(tx, finalized);
       await tx.delete(indexedBlocks).where(lte(indexedBlocks.blockNumber, finalized));
       const [c] = await tx.select().from(indexerCursor).where(eq(indexerCursor.id, 1));
       if (c) await this.writeCursor(tx, c.lastBlock, finalized);
@@ -213,6 +219,7 @@ export class Indexer {
     await this.db.transaction(async (tx) => {
       await tx.delete(chainEvents).where(gte(chainEvents.blockNumber, block));
       await tx.delete(indexedBlocks).where(gte(indexedBlocks.blockNumber, block));
+      await dropOrphanedWebhookEvents(tx, block);
       await replayAll(tx);
       const [c] = await tx.select().from(indexerCursor).where(eq(indexerCursor.id, 1));
       const last = block - 1n;
@@ -222,11 +229,16 @@ export class Indexer {
 }
 
 /**
- * Rebuilds all projection tables from chain_events, in chain order. Relay deliveries are not chain
- * data, so they are kept and restored for every call and subscription that still exists afterwards.
+ * Rebuilds all projection tables from chain_events, in chain order. Relay deliveries and seller
+ * profiles are not chain data, so they are kept and restored wherever their call, subscription or
+ * seller still exists afterwards.
  */
 export async function replayAll(tx: Tx): Promise<number> {
   const kept = await tx.select().from(deliveries);
+  const profiles = await tx
+    .select()
+    .from(sellers)
+    .where(sql`${sellers.displayName} is not null or ${sellers.profileUri} is not null`);
   await tx.delete(deliveries);
   await tx.delete(settlements);
   await tx.execute(sql`delete from channel_records`);
@@ -255,6 +267,12 @@ export async function replayAll(tx: Tx): Promise<number> {
         where exists (select 1 from calls where call_id = ${d.callId.toString()}::numeric)
           and exists (select 1 from subscriptions where sub_id = ${d.subId.toString()}::numeric)`);
     }
+  }
+  for (const p of profiles) {
+    await tx
+      .update(sellers)
+      .set({ displayName: p.displayName, profileUri: p.profileUri, profileHash: p.profileHash })
+      .where(eq(sellers.address, p.address));
   }
   return rows.length;
 }

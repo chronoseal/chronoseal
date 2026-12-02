@@ -23,3 +23,8 @@ export async function migrate(url: string): Promise<void> {
     await sql.end();
   }
 }
+
+type TransactionFn = Parameters<Database["transaction"]>[0];
+
+/** A database handle or an open transaction. */
+export type Tx = Database | Parameters<TransactionFn>[0];

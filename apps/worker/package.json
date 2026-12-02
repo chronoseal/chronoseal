@@ -17,11 +17,18 @@
     "@chronoseal/chain": "workspace:*",
     "@chronoseal/core": "workspace:*",
     "@chronoseal/db": "workspace:*",
+    "@chronoseal/outbound": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pino": "^10.4.0",
     "tlock-js": "0.9.0",
     "viem": "^2.30.0",
     "zod": "^4.0.0"
   },
-  "devDependencies": { "@chronoseal/testkit": "workspace:*", "@electric-sql/pglite": "0.6.1", "@types/node": "^22.15.0", "typescript": "^5.8.0", "vitest": "^3.1.0" }
+  "devDependencies": {
+    "@chronoseal/testkit": "workspace:*",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
 }

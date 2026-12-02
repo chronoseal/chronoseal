@@ -1,0 +1,18 @@
+{
+  "name": "@chronoseal/outbound",
+  "version": "0.1.0",
+  "description": "Chronoseal outbound HTTP: public-address-only requests, webhook signing, outbox and dispatch",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "@chronoseal/db": "workspace:*", "drizzle-orm": "0.45.4" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.1", "@types/node": "^22.15.0", "typescript": "^5.8.0", "vitest": "^3.1.0" }
+}

@@ -9,6 +9,8 @@ import { TlockDecryptor, type Decryptor } from "./decrypt.js";
 import { Indexer } from "./indexer/indexer.js";
 import { Keepers } from "./keepers/keepers.js";
 import { TxSender } from "./keepers/sender.js";
+import { WebhookDispatcher } from "@chronoseal/outbound";
+import { MetadataFetcher } from "./metadata.js";
 import { recomputeDay, recomputeRecords } from "./stats/job.js";
 
 export interface WorkerParts {
@@ -16,13 +18,15 @@ export interface WorkerParts {
   client: PublicClient;
   indexer: Indexer;
   keepers?: Keepers;
+  webhooks?: WebhookDispatcher;
+  metadata: MetadataFetcher;
   log: Logger;
   close(): Promise<void>;
 }
 
 /** Wires the worker from configuration. Keepers are off when no keeper key is configured. */
 export async function buildWorker(cfg: WorkerConfig, decryptor?: Decryptor): Promise<WorkerParts> {
-  const log = pino({ level: cfg.LOG_LEVEL, redact: ["*.privateKey", "*.KEEPER_PRIVATE_KEY", "*.ciphertext"] });
+  const log = pino({ level: cfg.LOG_LEVEL, redact: ["*.privateKey", "*.KEEPER_PRIVATE_KEY", "*.WEBHOOK_SECRET_KEK", "*.ciphertext", "*.secret"] });
   const urls = [cfg.RPC_HTTP_URL_PRIMARY, cfg.RPC_HTTP_URL_SECONDARY].filter((u): u is string => !!u);
   const chain = { ...robinhoodChain, id: cfg.CHAIN_ID };
   const client = createPublicClient({ chain, transport: fallback(urls.map((u) => http(u, { retryCount: 2 }))) }) as unknown as PublicClient;
@@ -40,12 +44,16 @@ export async function buildWorker(cfg: WorkerConfig, decryptor?: Decryptor): Pro
   } else {
     log.warn("KEEPER_PRIVATE_KEY is not set; keepers are off (resolution and settlement stay permissionless)");
   }
-  return { db, client, indexer, keepers, log, close };
+  let webhooks: WebhookDispatcher | undefined;
+  if (cfg.WEBHOOK_SECRET_KEK) webhooks = new WebhookDispatcher(db, cfg.WEBHOOK_SECRET_KEK);
+  else log.warn("WEBHOOK_SECRET_KEK is not set; webhook delivery is off");
+  const metadata = new MetadataFetcher(db, undefined, undefined, log.child({ part: "metadata" }));
+  return { db, client, indexer, keepers, webhooks, metadata, log, close };
 }
 
 /** Runs the worker until SIGINT/SIGTERM. One instance per keeper key. */
 export async function runWorker(parts: WorkerParts, cfg: WorkerConfig): Promise<void> {
-  const { indexer, keepers, log, db } = parts;
+  const { indexer, keepers, webhooks, metadata, log, db } = parts;
   let stopping = false;
   const stop = () => {
     stopping = true;
@@ -63,6 +71,13 @@ export async function runWorker(parts: WorkerParts, cfg: WorkerConfig): Promise<
         const k = await keepers.tick();
         if (k.resolved + k.expired + k.closed + k.settled + k.failed > 0) log.info(k, "keepers");
       }
+      if (webhooks) {
+        const w = await webhooks.tick();
+        if (w.sent + w.failed > 0) log.info(w, "webhooks");
+        if (w.disabled > 0) log.warn({ disabled: w.disabled, alert: "WEBHOOK_DISABLED" }, "webhook endpoints switched off after repeated failures");
+      }
+      const m = await metadata.tick();
+      if (m.ok + m.mismatch + m.unreachable > 0) log.info(m, "channel metadata");
       if (Date.now() - lastStats >= cfg.STATS_INTERVAL_MS) {
         await recomputeRecords(db);
         await recomputeDay(db, new Date());

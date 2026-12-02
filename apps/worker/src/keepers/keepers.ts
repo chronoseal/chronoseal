@@ -11,10 +11,9 @@ import {
   prepareExpire,
   prepareFinalize,
   prepareResolve,
-  type RoundCache,
 } from "@chronoseal/chain";
 import { computeCommitment, decodePlaintext } from "@chronoseal/core";
-import { assets, calls, channelAssets, channels, feedRounds, keeperAttempts, subscriptions, type Database } from "@chronoseal/db";
+import { assets, calls, channelAssets, channels, feedRoundCache, keeperAttempts, subscriptions, type Database } from "@chronoseal/db";
 import type { Logger } from "pino";
 import type { Decryptor } from "../decrypt.js";
 import type { TxSender } from "./sender.js";
@@ -61,7 +60,7 @@ export class Keepers {
     private readonly opts: KeeperOptions,
     private readonly log: Logger,
   ) {
-    this.feeds = new FeedReader(client, dbRoundCache(db));
+    this.feeds = new FeedReader(client, feedRoundCache(db));
     this.resolveDelay = opts.resolveDelay ?? 30;
     this.retryDelay = opts.retryDelay ?? 900;
     this.batch = opts.accumulateBatch ?? 500;
@@ -311,24 +310,3 @@ export class Keepers {
     if (tx) this.log.info({ job, target, tx }, "keeper transaction confirmed");
   }
 }
-
-/** Round data never changes once published, so the feed_rounds table caches it forever. */
-export function dbRoundCache(db: Database): RoundCache {
-  return {
-    async get(feed, roundId) {
-      const [r] = await db
-        .select()
-        .from(feedRounds)
-        .where(and(eq(feedRounds.feedAddress, feed.toLowerCase()), eq(feedRounds.roundId, roundId)));
-      return r ? { roundId: r.roundId, answer: r.answer, updatedAt: BigInt(Math.floor(r.updatedAt.getTime() / 1000)) } : undefined;
-    },
-    async set(feed, r) {
-      if (r.answer < 0n) return;
-      await db
-        .insert(feedRounds)
-        .values({ feedAddress: feed.toLowerCase(), roundId: r.roundId, answer: r.answer, updatedAt: new Date(Number(r.updatedAt) * 1000) })
-        .onConflictDoNothing();
-    },
-  };
-}
-

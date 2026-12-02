@@ -12,6 +12,7 @@ export default defineConfig({
       { find: /^@chronoseal\/chain$/, replacement: src("packages/chain/src/index.ts") },
       { find: /^@chronoseal\/db$/, replacement: src("packages/db/src/index.ts") },
       { find: /^@chronoseal\/db\/memory$/, replacement: src("packages/db/src/memory.ts") },
+      { find: /^@chronoseal\/outbound$/, replacement: src("packages/outbound/src/index.ts") },
       { find: /^@chronoseal\/testkit$/, replacement: src("packages/testkit/src/index.ts") },
     ],
   },

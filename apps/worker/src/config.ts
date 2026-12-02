@@ -15,6 +15,7 @@ const schema = z.object({
   INDEXER_MAX_RANGE: z.coerce.number().int().positive().default(2000),
   INDEXER_REORG_DEPTH: z.coerce.number().int().positive().default(64),
   STATS_INTERVAL_MS: z.coerce.number().int().positive().default(300_000),
+  WEBHOOK_SECRET_KEK: z.string().regex(/^[0-9a-fA-F]{64}$/, "must be 32 bytes of hex").optional(),
   DRAND_CHAIN_HASH: z.string().default("52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"),
   DRAND_RELAYS: z.string().default("https://api.drand.sh"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
