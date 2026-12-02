@@ -28,7 +28,7 @@ const LOCAL_TIME = [/\+05:?30\b/, /\bIST\b/, /Asia\/(Kolkata|Calcutta)/i];
 const LOCAL_PATHS = [/[A-Za-z]:(\\\\|\\|\/)Users(\\\\|\\|\/)/i, /\/home\/[a-z_][a-z0-9_-]*\//i, /\/Users\/[A-Za-z0-9._-]+\//];
 const SECRET_PATTERNS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\b[A-Z0-9_]*(PRIVATE_KEY|SECRET|API_KEY|TOKEN|PASSWORD|MNEMONIC|SEED)[A-Z0-9_]*\s*[=:]\s*["']?[A-Za-z0-9_+/=-]{16,}/,
+  /\b[A-Z0-9_]*(PRIVATE_KEY|SECRET|API_KEY|TOKEN|PASSWORD|MNEMONIC|SEED)[A-Z0-9_]*[ \t]*[=:][ \t]*["']?[A-Za-z0-9_+/=-]{16,}/,
   /\bAKIA[0-9A-Z]{16}\b/,
   /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
   /\bsk_(live|test)_[A-Za-z0-9]{16,}\b/,

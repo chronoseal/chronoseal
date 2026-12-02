@@ -1,0 +1,23 @@
+{
+  "name": "@chronoseal/testkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Anvil chain with the Chronoseal contracts and mock feeds, for integration tests",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@chronoseal/chain": "workspace:*",
+    "@chronoseal/core": "workspace:*",
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --no-file-parallelism"
+  }
+}

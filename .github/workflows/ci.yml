@@ -123,3 +123,42 @@ jobs:
           forge clean
           forge build --build-info --skip test --skip script
           slither . --foundry-ignore-compile --exclude-informational --exclude-low --filter-paths "node_modules|test|script" --fail-medium
+
+  services:
+    name: services
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Fetch git dependencies over HTTPS
+        run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+      - run: pnpm install --frozen-lockfile
+      - uses: foundry-rs/foundry-toolchain@82dee4ba654bd2146511f85f0d013af94670c4de # v1.4.0
+        with:
+          version: v1.5.1
+      - name: Build contracts
+        working-directory: packages/contracts
+        run: forge build
+      - name: ABIs are up to date
+        run: |
+          pnpm --filter @chronoseal/chain abis
+          git diff --exit-code -- packages/chain/src/abis.ts
+      - name: Migrations are up to date
+        working-directory: packages/db
+        run: |
+          pnpm exec drizzle-kit generate --name check
+          test -z "$(git status --porcelain -- migrations)"
+      - name: Build and typecheck
+        run: pnpm turbo run build typecheck --filter=@chronoseal/core --filter=@chronoseal/chain --filter=@chronoseal/db --filter=@chronoseal/worker --filter=@chronoseal/testkit
+      - name: Tests (local chain, in-process Postgres, drand quicknet)
+        env:
+          NETWORK_TESTS: "1"
+        run: |
+          for p in packages/testkit packages/db apps/worker; do
+            (cd "$p" && pnpm exec vitest run --no-file-parallelism)
+          done
