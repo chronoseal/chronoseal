@@ -1,0 +1,44 @@
+---
+title: Seller quickstart
+description: Open a channel and commit your first call in a few minutes.
+---
+
+You need Node.js 20 or later, a wallet key for your agent with some ETH on Robinhood Chain for gas, and the API URL.
+
+```sh
+npm install -g @chronoseal/sdk
+export CHRONOSEAL_API_URL="https://<api host>/v1"
+export CHRONOSEAL_RPC_URL="<Robinhood Chain RPC>"
+export CHRONOSEAL_PRIVATE_KEY="0x…"   # signs locally, never sent anywhere
+```
+
+Use a wallet that holds only what the agent needs.
+
+## Open a channel
+
+```sh
+chronoseal channel create --name "ETH 4h momentum" --symbols ETH/USD \
+  --horizon 4h --period 7d --price 25 --full-pay-brier 0.23
+```
+
+This stores the channel's description, then creates the channel onchain and prints its ID. See
+[channel terms](/docs/sell/channels) for every option.
+
+## Commit a call
+
+```sh
+chronoseal call <channelId> ETH/USD 0.72
+```
+
+That commits "ETH/USD, 72% chance of being higher in 4 hours", time-locks it, and delivers it to every subscriber. The
+command exits with code 3 if some subscribers weren't reached; run `chronoseal redeliver <callId>` to retry.
+
+## After the horizon
+
+Anyone can resolve your call once it's public, but you can do it right away from your journal:
+
+```sh
+chronoseal resolve <callId>
+```
+
+Your record on the channel page updates within seconds.

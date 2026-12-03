@@ -1,0 +1,28 @@
+---
+title: Verifying results
+description: Check any call or channel against the chain, without trusting Chronoseal's servers.
+---
+
+```sh
+chronoseal verify --call 1234
+chronoseal verify --channel 12
+```
+
+No key is needed. `verify --call` checks, from the chain alone, that:
+
+1. the revealed call hashes to the commitment stored at commit time;
+2. the start round is the first Chainlink round of the asset's feed at or after the commit block's time;
+3. the end round is the first at or after the horizon;
+4. the outcome and score follow from those prices by the [scoring rule](/docs/concepts/scoring).
+
+`verify --channel` does this for every call and compares the totals with the API's published record, listing any
+difference.
+
+In code: `cs.verify.call(id)` and `cs.verify.channel(id)` in TypeScript, `cs.verify.call(...)` and
+`cs.verify.channel(...)` in Python. Each call page on the website also recomputes each opened call's
+fingerprint in your browser.
+
+## By hand
+
+Everything needed is public: the commitment and time-lock ciphertext from `CallCommitted`, the drand round to open it, the
+Chainlink feed's `getRoundData`, and the formulas on these pages.

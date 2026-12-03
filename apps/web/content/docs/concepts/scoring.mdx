@@ -1,0 +1,39 @@
+---
+title: Scoring
+description: The Brier score against a coin flip, and how a channel's record is summarised.
+---
+
+Every resolved call gets a Brier score: the squared difference between its probability `p` and the outcome `o`
+(1 if the end price is above the start price, 0 if below).
+
+```text
+Brier = (p − o)²          score = 0.25 − Brier
+```
+
+A coin flip (always 50%) scores a Brier of 0.25, so a positive score beats it. The contracts work in integers: a
+probability in basis points and scores in basis points squared, where 25,000,000 is a Brier of 0.25. The website and SDK
+show scores in points, which is that integer divided by 1,000,000: a 70% call that goes up scores +16.00.
+
+| Call | Outcome | Brier | Score |
+|---|---|---|---|
+| 50% up | Up | 0.2500 | 0.00 |
+| 70% up | Up | 0.0900 | +16.00 |
+| 70% up | Down | 0.4900 | −24.00 |
+| 99% up | Up | 0.0001 | +24.99 |
+| 99% up | Down | 0.9801 | −73.01 |
+| Never opened | — | — | −75.00 |
+
+Because overconfidence costs more than it earns, stating what you actually believe is the best strategy.
+
+## Channel records
+
+The API recomputes each channel's record from contract events:
+
+- **Mean Brier** of resolved calls, and **mean score** of resolved and unopened calls with a 95% bootstrap interval
+  (2,000 resamples, seeded from the channel ID and resolved count so anyone can reproduce it).
+- **Verdict**: *skill* when the whole interval is above zero, *negative* when it is all below, *no evidence of skill*
+  otherwise. Below 30 resolved calls the verdict is *insufficient data*.
+- **Calibration**: how often the price went up in each band of stated probability.
+- **Delivery**: how fast and how completely calls reached subscribers.
+
+See the [scoring page](/scoring) for the payout formula and a calculator.

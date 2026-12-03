@@ -2,6 +2,32 @@
 @import "@chronoseal/ui/tokens.css";
 @import "@chronoseal/ui/theme.css";
 @import "katex/dist/katex.min.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Docs components draw from the same paper and graphite tokens as the rest of the site. */
+@theme inline {
+  --color-fd-background: var(--paper);
+  --color-fd-foreground: var(--ink);
+  --color-fd-muted: var(--paper-sunken);
+  --color-fd-muted-foreground: var(--ink-2);
+  --color-fd-popover: var(--paper-raised);
+  --color-fd-popover-foreground: var(--ink);
+  --color-fd-card: var(--paper-raised);
+  --color-fd-card-foreground: var(--ink);
+  --color-fd-border: var(--rule);
+  --color-fd-primary: var(--ink);
+  --color-fd-primary-foreground: var(--paper);
+  --color-fd-secondary: var(--paper-sunken);
+  --color-fd-secondary-foreground: var(--ink);
+  --color-fd-accent: var(--hover);
+  --color-fd-accent-foreground: var(--ink);
+  --color-fd-ring: var(--signal);
+  --color-fd-info: var(--ink-2);
+  --color-fd-warning: var(--caution);
+  --color-fd-error: var(--negative);
+  --color-fd-success: var(--positive);
+  --color-fd-idea: var(--ink-2);
+}
 
 @source "../../../packages/ui/src";
 

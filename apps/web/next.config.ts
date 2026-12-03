@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { createMDX } from "fumadocs-mdx/next";
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1";
 const apiOrigin = new URL(api).origin;
@@ -55,4 +56,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default createMDX()(config);

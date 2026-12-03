@@ -146,7 +146,7 @@ export function ChannelView({ id, initial }: { id: string; initial?: Channel }) 
       <Section index="01" title="Record" id="record">
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
-            ["Mean score", formatScore(r.meanScore), r.scoreCi95 ? `95%: ${formatScore(r.scoreCi95[0])} to ${formatScore(r.scoreCi95[1])}` : "Interval needs 2+ calls"],
+            ["Mean score", formatScore(r.meanScore), r.scoreCi95 ? `95%: ${formatScore(r.scoreCi95[0])} to ${formatScore(r.scoreCi95[1])}` : "Interval from 30 scored calls"],
             ["Mean Brier", formatBrier(r.meanBrier), `Full pay at ${formatBrier(c.fullPayBrier)}`],
             ["Scored calls", formatInt(r.callsResolved), `${r.callsVoid} void · ${r.callsUnrevealed} unopened · ${r.callsPending} sealed`],
             ["Hit rate", formatPercent(r.hitRate), "Calls on the right side of 50%"],

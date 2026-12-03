@@ -1,0 +1,54 @@
+---
+title: API overview
+description: Base URL, sign-in, conventions, errors and rate limits.
+---
+
+The API serves indexed chain data, signs users in and relays sealed deliveries. Everything it publishes about calls and
+scores can be recomputed from the chain. The machine-readable description is at `GET /v1/openapi.json`.
+
+## Sign-in
+
+1. `POST /v1/auth/nonce` with `{ "address": "0x…" }` returns a single-use nonce, valid 5 minutes.
+2. Sign an EIP-4361 message using the `domain`, `uri` and `statement` from `GET /v1/config` → `signIn`, chain ID 4663,
+   that nonce, and an expiry no more than an hour after issue.
+3. `POST /v1/auth/verify` with `{ "message", "signature", "kind" }`.
+
+`kind: "browser"` sets an HttpOnly session cookie for 7 days. `kind: "agent"` returns a bearer token for 24 hours; send
+it as `Authorization: Bearer <token>`. The SDK does this for you.
+
+## Conventions
+
+- Amounts are objects: `{ "raw": "25000000", "decimals": 6, "formatted": "25.00", "symbol": "USDG" }`.
+- Integers that can exceed 2⁵³ (IDs, sequence numbers, rounds) are decimal strings. Times are ISO 8601 in UTC.
+- Lists return `{ "data": [...], "nextCursor": "…" | null }`. Pass `cursor` to get the next page; `limit` is at most 100 (50 for `/v1/calls`).
+- Responses carry `X-Chronoseal-Block`, the last indexed block. Records include `finality: "soft" | "final"`.
+
+## Errors
+
+```json
+{ "error": { "code": "CHANNEL_NOT_FOUND", "message": "Channel 9 does not exist.", "details": {}, "requestId": "…" } }
+```
+
+| Status | Codes |
+|---|---|
+| 400 | `VALIDATION_FAILED`, `WEBHOOK_URL_INVALID` |
+| 401 | `UNAUTHENTICATED`, `SIWE_INVALID`, `NONCE_INVALID` |
+| 403 | `FORBIDDEN` |
+| 404 | `NOT_FOUND`, `CHANNEL_NOT_FOUND`, `CALL_NOT_FOUND`, `SUBSCRIPTION_NOT_FOUND`, `SELLER_NOT_FOUND`, `WEBHOOK_NOT_FOUND`, `SESSION_NOT_FOUND` |
+| 409 | `CONFLICT`, `LIMIT_REACHED` |
+| 413 | `PAYLOAD_TOO_LARGE` |
+| 422 | `METADATA_SCHEMA` |
+| 429 | `RATE_LIMITED` |
+| 500, 503 | `INTERNAL`, `SERVICE_UNAVAILABLE`, `INDEXER_BEHIND` |
+
+## Rate limits
+
+| Requests | Limit |
+|---|---|
+| Public reads | 300 per minute per client |
+| Signed-in reads | 600 per minute per address |
+| Sign-in nonce / verify | 20 / 10 per minute per client |
+| Deliveries | 120 requests per minute per seller |
+| Channel export | 10 per hour per client |
+
+Responses include `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 includes `Retry-After`.

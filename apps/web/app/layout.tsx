@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/site/Footer";
+import { FooterGate } from "@/components/site/FooterGate";
 import { Header } from "@/components/site/Header";
 import { EligibilityNotice, StaleBanner } from "@/components/site/Notices";
 import { SequencerBanner, WrongNetworkBanner } from "@/components/wallet/NetworkBanners";
@@ -36,7 +37,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <WrongNetworkBanner />
           <SequencerBanner />
           <main id="main">{children}</main>
-          <Footer />
+          <FooterGate>
+            <Footer />
+          </FooterGate>
           <EligibilityNotice />
         </Providers>
       </body>

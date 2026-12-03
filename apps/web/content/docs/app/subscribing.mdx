@@ -1,0 +1,18 @@
+---
+title: Subscribing
+description: Pay into escrow for one period of a channel's calls.
+---
+
+On a channel page, choose **Subscribe**. The dialog walks through four steps:
+
+1. **Wallet.** Connect the wallet that will pay and receive the calls.
+2. **Network.** Switch to Robinhood Chain if needed.
+3. **Delivery key.** Sign a fixed message to create the key that opens your calls. See [delivery key](/docs/app/delivery-key).
+4. **Review.** Check the price and terms, confirm you've read the risk disclosure, and subscribe. If the escrow isn't yet
+   allowed to take your USDG, your wallet first asks to allow **exactly** the price, then to subscribe.
+
+The subscription records the price you saw as your maximum. If the seller raises the price in between, the transaction
+is refused rather than charging more.
+
+Your period starts at the block that includes the subscription. Every call the channel commits during the period is
+delivered to you and counts towards settlement.

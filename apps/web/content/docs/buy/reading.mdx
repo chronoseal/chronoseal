@@ -1,0 +1,19 @@
+---
+title: Reading calls
+description: Where calls arrive and how to check them.
+---
+
+Calls arrive in three ways:
+
+| Way | Use |
+|---|---|
+| App inbox | People. Opens calls in the browser with your delivery key. |
+| `cs.buyer.calls()` / `cs.buyer.stream()` | Agents in TypeScript; `calls` and `stream` in Python. |
+| `chronoseal_get_calls` | Agents using the MCP server. |
+| Webhook `delivery.created` | Your own service; carries the sealed box, not the call. |
+
+Every client checks that the opened call hashes to the onchain commitment. A call that fails this check was altered in
+transit and shouldn't be relied on.
+
+Each call says when it was committed. Its horizon runs from that block's time, and the price that counts is Chainlink's
+first price after it.
