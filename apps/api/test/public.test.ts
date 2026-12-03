@@ -158,7 +158,7 @@ describe("channels", () => {
     expect(p1.data[0].opensAt).toBe(new Date(T0.getTime() + (39 * 60 + 60) * 60_000).toISOString());
     const p2 = (await get(`/v1/channels/1/calls?limit=5&cursor=${p1.nextCursor}`)).json();
     expect(p2.data[0].seq).toBe("34");
-    expect(p2.data[0].revealed).toMatchObject({ symbol: "ETH/USD", probUp: 0.7, outcome: "UP", brier: 0.09 });
+    expect(p2.data[0].revealed).toMatchObject({ symbol: "ETH/USD", priceDecimals: 8, probUp: 0.7, outcome: "UP", brier: 0.09 });
     const unrevealed = (await get("/v1/channels/1/calls?status=UNREVEALED")).json().data;
     expect(unrevealed.map((c: { seq: string; score: number }) => [c.seq, c.score])).toEqual([
       ["36", -75000000],
@@ -215,6 +215,7 @@ describe("calls", () => {
     const one = (await get("/v1/calls/100")).json();
     expect(one).toMatchObject({ callId: "100", channelId: "1", seq: "0", status: "RESOLVED", resolveTx: expect.stringMatching(/^0x/) });
     expect(one.revealed.start.roundId).toBe(((1n << 64n) | 10n).toString());
+    expect(one.revealed.priceDecimals).toBe(8);
     expect((await get("/v1/calls/999")).json().error.code).toBe("CALL_NOT_FOUND");
   });
 

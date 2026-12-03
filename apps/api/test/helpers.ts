@@ -8,6 +8,7 @@ import {
   calls,
   chainEvents,
   channelAssets,
+  feeds,
   channelRecords,
   channels,
   indexerCursor,
@@ -220,6 +221,10 @@ export async function seed(db: Database, addrs: { seller: string; buyer: string;
   const buyer = addrs.buyer.toLowerCase();
   const other = addrs.other.toLowerCase();
   await db.insert(indexerCursor).values({ id: 1, lastBlock: 990n, lastFinalized: 900n, updatedAt: new Date("2026-11-20T11:59:50Z") });
+  await db.insert(feeds).values([
+    { address: FEED_ETH, description: "ETH / USD", decimals: 8 },
+    { address: FEED_BTC, description: "BTC / USD", decimals: 8 },
+  ]);
   await db.insert(assets).values([
     { assetId: ETH, symbol: "ETH/USD", class: "CRYPTO", feedAddress: FEED_ETH, tokenAddress: hex(1, 20), maxStartLagS: 3600, enabled: true },
     { assetId: BTC, symbol: "BTC/USD", class: "CRYPTO", feedAddress: FEED_BTC, tokenAddress: hex(2, 20), maxStartLagS: 3600, enabled: true },

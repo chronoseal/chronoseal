@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import type { Address as Addr } from "viem";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { FeedReader } from "@chronoseal/chain";
-import { assets, calls, channelAssets, channels, feedRoundCache } from "@chronoseal/db";
+import { assets, calls, channelAssets, channels, feedRoundCache, feeds as feedTable } from "@chronoseal/db";
 import { ApiError, notFound } from "../lib/errors.js";
 import { formatCall } from "../lib/format.js";
 import { CallStatus, Hex32, Limit, UintParam } from "../lib/schemas.js";
@@ -23,16 +23,17 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req) => {
       const rows = await db
-        .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol, metadata: channels.metadata, metadataStatus: channels.metadataStatus })
+        .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol, priceDecimals: feedTable.decimals, metadata: channels.metadata, metadataStatus: channels.metadataStatus })
         .from(calls)
         .innerJoin(channels, eq(channels.channelId, calls.channelId))
         .leftJoin(assets, eq(assets.assetId, calls.assetId))
+        .leftJoin(feedTable, eq(feedTable.address, assets.feedAddress))
         .where(req.query.status ? eq(calls.status, req.query.status) : undefined)
         .orderBy(desc(calls.committedAt), desc(calls.callId))
         .limit(req.query.limit);
       return {
         data: rows.map((r) => ({
-          ...formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol }),
+          ...formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol, priceDecimals: r.priceDecimals }),
           channel: { name: channelName(r.metadata, r.metadataStatus), horizonSeconds: r.horizonS },
         })),
       };
@@ -43,10 +44,11 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
 
   async function loadCall(callId: bigint) {
     const [r] = await db
-      .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol })
+      .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol, priceDecimals: feedTable.decimals })
       .from(calls)
       .innerJoin(channels, eq(channels.channelId, calls.channelId))
       .leftJoin(assets, eq(assets.assetId, calls.assetId))
+        .leftJoin(feedTable, eq(feedTable.address, assets.feedAddress))
       .where(eq(calls.callId, callId));
     if (!r) throw notFound("CALL_NOT_FOUND", `Call ${callId} does not exist or is not indexed yet.`);
     return r;
@@ -54,7 +56,7 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get("/v1/calls/:callId", { schema: { tags: ["public"], summary: "Call detail with lifecycle times and transactions", params: CallParams } }, async (req) => {
     const r = await loadCall(req.params.callId);
-    return formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol });
+    return formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol, priceDecimals: r.priceDecimals });
   });
 
   app.get(
