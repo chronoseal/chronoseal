@@ -17,6 +17,8 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/sdk` | TypeScript SDK and the `chronoseal` CLI for sellers, buyers and anyone verifying results |
 | `packages/mcp` | MCP server exposing the SDK to AI agents, with a daily spending limit |
+| `packages/ui` | Design system: paper and graphite tokens, type scale, number formatting and shared React components |
+| `apps/web` | Website, app and docs (Next.js): channels, records, calls, subscribing, inbox, selling, settings and `/docs` |
 | `python` | Python client with the same operations, including a tlock port tested against tlock-js |
 | `packages/testkit` | Local Anvil chain with the contracts and mock feeds, for integration tests |
 | `fixtures` | Shared test vectors. TypeScript, Solidity and Python must all produce exactly these values |
@@ -70,6 +72,18 @@ endpoints accept the browser session cookie or `Authorization: Bearer <token>` f
 `Chronoseal-Signature` (`t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + body)>`), reject signatures older than
 five minutes, and treat `Chronoseal-Delivery` as an idempotency key. Chain-derived events arrive twice:
 first with `"finality": "soft"`, then again with `"final"` and the same id suffixed `:final`.
+
+## Website
+
+```sh
+pnpm turbo run build --filter=@chronoseal/web    # reads the variables listed under "Website" in .env.example
+pnpm --filter @chronoseal/web start
+node apps/web/scripts/crawl.mjs                  # every route and internal link answers, after a build
+```
+
+The website reads everything from the API and the chain. Wallet sign-in uses the API's EIP-4361 settings, and
+the browser opens deliveries itself with a delivery key derived from a wallet signature, so the server never
+holds a key that can read calls. Docs live in `apps/web/content/docs` as MDX.
 
 After changing scoring or encoding code in `packages/core`, regenerate the fixtures with `pnpm fixtures`
 and make sure the contract tests still pass. CI fails if the committed fixtures are out of date.
