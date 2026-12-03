@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { indexedBlocks } from "@chronoseal/db";
-import { BTC, ETH, FEED_BTC, FEED_ETH, T0, makeApi, nextIp, roundsEvery, seed, wallet, type Seed, type TestApi } from "./helpers.js";
+import { APP_URL, BTC, ETH, FEED_BTC, FEED_ETH, T0, makeApi, nextIp, roundsEvery, seed, wallet, type Seed, type TestApi } from "./helpers.js";
 import { csvCell, scoreSeries } from "../src/routes/channels.js";
 
 let t: TestApi;
@@ -16,6 +16,14 @@ afterAll(async () => t?.close());
 const get = (url: string, ip = "203.0.113.9") => t.app.inject({ method: "GET", url, remoteAddress: ip });
 
 describe("conventions", () => {
+  it("lets the website read with credentials and refuses other origins", async () => {
+    const ok = await t.app.inject({ method: "GET", url: "/v1/stats", headers: { origin: APP_URL } });
+    expect(ok.headers["access-control-allow-origin"]).toBe(APP_URL);
+    expect(ok.headers["access-control-allow-credentials"]).toBe("true");
+    const other = await t.app.inject({ method: "GET", url: "/v1/stats", headers: { origin: "https://elsewhere.example" } });
+    expect(other.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
   it("adds freshness to bodies and the indexed block to headers", async () => {
     const r = await get("/v1/channels");
     expect(r.headers["x-chronoseal-block"]).toBe("990");

@@ -37,7 +37,7 @@ export const settings: ApiSettings = {
   appDomain: "app.chronoseal.test",
   appUrl: APP_URL,
   chainId: 4663,
-  corsOrigins: [APP_URL],
+  corsOrigins: [],
   sessionPepper: "01".repeat(32),
   webhookKek: "02".repeat(32),
   ipHashKey: "03".repeat(32),

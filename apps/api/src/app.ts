@@ -95,7 +95,8 @@ export async function buildApp(deps: ApiDeps): Promise<App> {
   });
   await app.register(cookie);
   await app.register(cors, {
-    origin: deps.settings.corsOrigins.length ? deps.settings.corsOrigins : false,
+    // The website's own origin is always allowed; CORS_ORIGINS adds more.
+    origin: [...new Set([new URL(deps.settings.appUrl).origin, ...deps.settings.corsOrigins])],
     credentials: true,
     exposedHeaders: [BLOCK_HEADER, "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset", "Retry-After", "X-Request-Id"],
   });
