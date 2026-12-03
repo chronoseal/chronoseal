@@ -37,3 +37,14 @@ export async function apiGetOrNull<T>(path: string, query?: Query, revalidate = 
     return null;
   }
 }
+
+export type ServerResult<T> = { ok: true; data: T } | { ok: false; status: number };
+
+/** Server-side fetch that tells "not found" (404) apart from "unreachable" (status 0). */
+export async function apiGetServer<T>(path: string, query?: Query, revalidate = 15): Promise<ServerResult<T>> {
+  try {
+    return { ok: true, data: await apiGet<T>(path, query, { next: { revalidate } } as RequestInit) };
+  } catch (e) {
+    return { ok: false, status: e instanceof ApiRequestError ? e.status : 0 };
+  }
+}

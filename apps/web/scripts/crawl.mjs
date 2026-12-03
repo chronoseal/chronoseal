@@ -20,9 +20,14 @@ const ROUTES = [
   "/legal/risk",
   "/legal/eligibility",
   "/unavailable",
+  "/channels",
+  "/channels?horizon=3600&sort=revenue",
+  "/channels/1",
+  "/calls/1",
+  "/sellers/0x00000000000000000000000000000000000000aa",
   "/og?title=Scoring",
 ];
-const MISSING = ["/legal/nope", "/does-not-exist"];
+const MISSING = ["/legal/nope", "/does-not-exist", "/channels/abc", "/calls/-1", "/sellers/0x123"];
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
   stdio: ["ignore", "pipe", "pipe"],

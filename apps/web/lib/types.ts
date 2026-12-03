@@ -74,6 +74,8 @@ export interface Call {
   revealed: null | {
     assetId: string;
     symbol: string | null;
+    /** Decimals of the asset's price feed, for start and end answers. */
+    priceDecimals: number | null;
     probUp: number;
     probUpBps: number;
     salt: string;
@@ -135,4 +137,28 @@ export interface Page<T> {
   data: T[];
   nextCursor: string | null;
   meta?: Meta;
+}
+
+export interface ScorePoint {
+  at: string;
+  resolvedCount: number;
+  meanScore: number;
+  ciLow: number | null;
+  ciHigh: number | null;
+}
+
+export interface Asset {
+  assetId: string;
+  symbol: string | null;
+  displayName: string | null;
+  class: "CRYPTO" | "STOCK";
+  enabled: boolean;
+}
+
+export interface Seller {
+  address: string;
+  displayName: string | null;
+  profileUri: string | null;
+  firstSeenAt: string | null;
+  channels: Channel[];
 }

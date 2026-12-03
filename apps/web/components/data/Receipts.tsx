@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { EmptyState, Hash, RuledList, formatBrier, formatScore, formatUtc, scorePoints, buttonClass } from "@chronoseal/ui";
+import { EmptyState, Hash, RuledList, formatBrier, formatPrice, formatScore, formatUtc, scorePoints, buttonClass } from "@chronoseal/ui";
 import { explorer } from "@/lib/env";
 import { useLatestResolvedCall } from "@/lib/queries";
 
@@ -19,8 +19,8 @@ export function Receipts() {
           { term: "Fingerprint", value: <Hash value={call.commitment} href={explorer.tx(call.commitTx)} /> },
           { term: "Committed", value: <span className="t-data">{formatUtc(call.committedAt)}</span> },
           { term: "The call", value: <span className="t-data">{r.symbol ?? r.assetId} · {Math.round(r.probUp * 100)}% up</span> },
-          { term: "Start price", value: <span className="t-data">{r.start?.answer ?? "—"} · round {r.start?.roundId ?? "—"}</span> },
-          { term: "End price", value: <span className="t-data">{r.end?.answer ?? "—"} · round {r.end?.roundId ?? "—"}</span> },
+          { term: "Start price", value: <span className="t-data">{formatPrice(r.start?.answer, r.priceDecimals)} · round {r.start?.roundId ?? "—"}</span> },
+          { term: "End price", value: <span className="t-data">{formatPrice(r.end?.answer, r.priceDecimals)} · round {r.end?.roundId ?? "—"}</span> },
           { term: "Outcome", value: <span className="t-data">{r.outcome === "UP" ? "▲ Up" : r.outcome === "DOWN" ? "▼ Down" : "—"}</span> },
           { term: "Brier", value: <span className="t-data">{formatBrier(r.brier)}</span> },
           { term: "Score", value: <span className="t-data">{formatScore(call.score === null ? null : scorePoints(call.score))}</span> },
