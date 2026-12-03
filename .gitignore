@@ -36,3 +36,7 @@ __pycache__/
 *.egg-info/
 python/dist/
 .pytest_cache/
+
+# web build output
+.next/
+*.tsbuildinfo
