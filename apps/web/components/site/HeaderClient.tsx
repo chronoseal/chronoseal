@@ -44,7 +44,7 @@ export function MobileMenu() {
             </Dialog.Close>
           </div>
           <nav aria-label="Mobile" className="mt-6 flex flex-col">
-            {[...NAV, { href: "/stats", label: "Stats" }, { href: "/faq", label: "FAQ" }, { href: "/security", label: "Security" }].map((n) => (
+            {[{ href: "/app", label: "Your subscriptions" }, ...NAV, { href: "/stats", label: "Stats" }, { href: "/faq", label: "FAQ" }, { href: "/security", label: "Security" }].map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="border-b border-rule py-4 font-serif text-[28px] leading-8 no-underline">
                 {n.label}
               </Link>

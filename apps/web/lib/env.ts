@@ -7,6 +7,12 @@ export const env = {
   securityEmail: process.env.NEXT_PUBLIC_SECURITY_EMAIL ?? "",
   xHandle: process.env.NEXT_PUBLIC_X_HANDLE ?? "",
   githubUrl: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/chronoseal/chronoseal",
+  /** Robinhood Chain RPC for reads and transaction simulation in the browser. */
+  rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com",
+  /** WalletConnect project; without one only browser-extension wallets are offered. */
+  walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "",
+  /** Chainlink L2 sequencer uptime feed; without one the sequencer banner stays hidden. */
+  sequencerFeed: process.env.NEXT_PUBLIC_SEQUENCER_UPTIME_FEED ?? "",
 } as const;
 
 export const explorer = {

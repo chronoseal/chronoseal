@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { EligibilityNotice, StaleBanner } from "@/components/site/Notices";
+import { SequencerBanner, WrongNetworkBanner } from "@/components/wallet/NetworkBanners";
+import { WalletButton } from "@/components/wallet/WalletButton";
 import { env } from "@/lib/env";
 import { newsreader, plexMono, plexSans } from "@/lib/fonts";
 import { SITE_NAME } from "@/lib/site";
@@ -29,8 +31,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <Providers>
-          <Header />
+          <Header wallet={<WalletButton />} />
           <StaleBanner />
+          <WrongNetworkBanner />
+          <SequencerBanner />
           <main id="main">{children}</main>
           <Footer />
           <EligibilityNotice />

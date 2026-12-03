@@ -48,3 +48,16 @@ export async function apiGetServer<T>(path: string, query?: Query, revalidate = 
     return { ok: false, status: e instanceof ApiRequestError ? e.status : 0 };
   }
 }
+
+/** Calls the signed-in part of the API with the session cookie. 401 becomes ApiRequestError("UNAUTHENTICATED"). */
+export async function apiAuth<T>(method: "GET" | "POST" | "DELETE", path: string, opts: { query?: Query; body?: unknown } = {}): Promise<T> {
+  const res = await fetch(apiUrl(path, opts.query), {
+    method,
+    credentials: "include",
+    headers: { accept: "application/json", ...(opts.body !== undefined ? { "content-type": "application/json" } : {}) },
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+  });
+  const body = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
+  if (!res.ok) throw new ApiRequestError(res.status, body?.error?.code ?? "HTTP_ERROR", body?.error?.message ?? `HTTP ${res.status}`);
+  return body as T;
+}
