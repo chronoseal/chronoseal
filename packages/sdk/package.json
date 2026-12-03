@@ -1,0 +1,52 @@
+{
+  "name": "@chronoseal/sdk",
+  "version": "0.1.0",
+  "description": "Chronoseal SDK and CLI: sell and buy scored trading calls from code",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "bin": {
+    "chronoseal": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "tlock-js": "0.9.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@chronoseal/chain": "workspace:*",
+    "@chronoseal/core": "workspace:*",
+    "@chronoseal/db": "workspace:*",
+    "@chronoseal/testkit": "workspace:*",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/libsodium-wrappers": "^0.7.14",
+    "@types/node": "^22.15.0",
+    "libsodium-wrappers": "0.7.16",
+    "pino": "^10.4.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

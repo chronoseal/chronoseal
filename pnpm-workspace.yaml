@@ -1,3 +1,9 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+# drand-client imports @noble/hashes without declaring it; pin the major it was written for.
+packageExtensions:
+  drand-client@1.2.5:
+    dependencies:
+      "@noble/hashes": "^1.4.0"

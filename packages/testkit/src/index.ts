@@ -53,6 +53,8 @@ export interface LocalChain {
   seller: PrivateKeyAccount;
   buyer: PrivateKeyAccount;
   keeper: PrivateKeyAccount;
+  /** Private keys of the seller and buyer, for clients that sign on their own (SDK tests). */
+  keys: { seller: Hex; buyer: Hex };
   treasury: Address;
   wallet(account: PrivateKeyAccount): WalletClient;
   stop(): Promise<void>;
@@ -96,8 +98,10 @@ export async function startLocalChain(opts: { blockTime?: number } = {}): Promis
   const publicClient = createPublicClient({ chain, transport: http(url), pollingInterval: 50 }) as PublicClient;
   const testClient = createTestClient({ chain, mode: "anvil", transport: http(url) });
 
-  const seller = privateKeyToAccount(generatePrivateKey());
-  const buyer = privateKeyToAccount(generatePrivateKey());
+  const sellerKey = generatePrivateKey();
+  const buyerKey = generatePrivateKey();
+  const seller = privateKeyToAccount(sellerKey);
+  const buyer = privateKeyToAccount(buyerKey);
   const keeper = privateKeyToAccount(generatePrivateKey());
   const deployerKey = generatePrivateKey();
   const deployer = privateKeyToAccount(deployerKey);
@@ -129,6 +133,7 @@ export async function startLocalChain(opts: { blockTime?: number } = {}): Promis
     seller,
     buyer,
     keeper,
+    keys: { seller: sellerKey, buyer: buyerKey },
     treasury,
     wallet: (account) => createWalletClient({ account, chain, transport: http(url) }),
     stop: async () => {

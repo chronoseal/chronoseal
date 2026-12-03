@@ -9,6 +9,7 @@ import { notFound, ApiError } from "../lib/errors.js";
 import { usdg, iso } from "../lib/format.js";
 import { expandChannels } from "../lib/queries.js";
 import { Address } from "../lib/schemas.js";
+import { SIGN_IN_STATEMENT } from "./auth.js";
 
 /** drand quicknet: 3-second rounds from this genesis. */
 const DRAND = { periodSeconds: 3, genesisTime: 1692803367 };
@@ -69,6 +70,7 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       usdgDecimals,
       explorerUrl: settings.explorerUrl,
       drand: { chainHash: settings.drandChainHash, ...DRAND },
+      signIn: { domain: settings.appDomain, uri: settings.appUrl, statement: SIGN_IN_STATEMENT },
       horizons: [...HORIZONS],
       periods: [...PERIODS],
       params,

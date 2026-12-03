@@ -85,6 +85,7 @@ describe("health and config", () => {
       drand: { periodSeconds: 3, genesisTime: 1692803367 },
     });
     expect(r.contracts.callBook).toBe("0x00000000000000000000000000000000000000c1");
+    expect(r.signIn).toEqual({ domain: "app.chronoseal.test", uri: "https://app.chronoseal.test", statement: "Sign in to Chronoseal. This does not send a transaction or cost gas." });
   });
 
   it("lists assets with cached latest prices", async () => {
