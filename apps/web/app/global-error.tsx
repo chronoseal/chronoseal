@@ -1,6 +1,9 @@
 "use client";
+import { useEffect } from "react";
+import { reportError } from "@/lib/monitoring";
 
-export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => reportError(error, "root"), [error]);
   return (
     <html lang="en">
       <body style={{ background: "#F3F0E8", color: "#16150F", fontFamily: "system-ui, sans-serif", padding: 40 }}>

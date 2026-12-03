@@ -19,6 +19,7 @@ import {
   type Stage,
 } from "@chronoseal/ui";
 import { Container, Section } from "@/components/site/Page";
+import { describeAction } from "@/lib/corporate";
 import { explorer } from "@/lib/env";
 import { useCall, useChannel, useConfig } from "@/lib/queries";
 import type { Call, Config } from "@/lib/types";
@@ -180,6 +181,20 @@ export function CallView({ id, initial }: { id: string; initial?: Call }) {
             { term: "Resolve transaction", value: c.resolveTx ? <Hash value={c.resolveTx} href={explorer.tx(c.resolveTx)} /> : <span className="t-data">—</span> },
           ]}
         />
+        {c.corporateActions?.length ? (
+          <div className="mt-8 border-l-2 border-caution pl-4 measure" role="note">
+            <p className="t-body-s font-semibold">Corporate action during this call</p>
+            <ul className="mt-1 t-body-s text-ink-2">
+              {c.corporateActions.map((a) => (
+                <li key={a.id}>{describeAction(a)}</li>
+              ))}
+            </ul>
+            <p className="mt-2 t-body-s text-ink-2">
+              The score stands as the contract recorded it. Chainlink prices this Stock Token including its share multiplier, so a split doesn't move
+              the price; a reinvested dividend raises it slightly. Robinhood may pause the feed while an action is applied.
+            </p>
+          </div>
+        ) : null}
         <p className="mt-8 t-body-s text-ink-2 measure">
           Check it from the chain with no key: <code className="t-code">chronoseal verify --call {c.callId}</code>. It recomputes the fingerprint, checks
           that each price is the first Chainlink round at or after the commit time and the horizon, and recomputes the score.

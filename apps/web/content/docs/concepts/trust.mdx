@@ -22,7 +22,15 @@ description: The assumptions behind a Chronoseal result, and what nobody can do.
   subscription), the minimum calls (fixed per subscription), the resolve window (2 to 14 days, applies to pending calls),
   the treasury address, and assets and their feeds.
 
+## Stock Token corporate actions
+
+Chainlink's Robinhood feeds price a Stock Token including its share multiplier, so a split doesn't move the price,
+and a reinvested dividend raises it slightly. Robinhood may pause a feed while it applies an action; a call whose
+start price comes too late is void. Scores are never adjusted afterwards. Call pages list any corporate action dated
+inside the call's horizon, from Robinhood's published list.
+
 ## Our servers
 
-The API, delivery relay and website see only encrypted calls. Every number they show is recomputed from the chain, and
+The API, delivery relay and website see only encrypted calls. Every number they show is recomputed from the chain. The
+worker compares its database with the chain every hour and reports any difference in `GET /v1/health`, and
 [`chronoseal verify`](/docs/verify) checks any call or channel without them.

@@ -13,7 +13,8 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `packages/chain` | Robinhood Chain definition, contract ABIs, reads, simulated writes, Chainlink round search |
 | `packages/db` | Postgres schema and migrations (Drizzle) |
 | `packages/outbound` | Public-address-only HTTPS requests, webhook signing, the webhook outbox and its dispatcher |
-| `apps/worker` | Indexer with reorg handling, keepers (resolve, expire, close, settle), record statistics, webhook delivery and channel metadata checks |
+| `packages/monitoring` | Error reporting (Sentry) with personal data and secrets removed before sending |
+| `apps/worker` | Indexer with reorg handling, keepers (resolve, expire, close, settle), record statistics, webhook delivery, channel metadata checks, asset and corporate action refresh, reconciliation and 90-day cleanup |
 | `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/sdk` | TypeScript SDK and the `chronoseal` CLI for sellers, buyers and anyone verifying results |
 | `packages/mcp` | MCP server exposing the SDK to AI agents, with a daily spending limit |
@@ -57,6 +58,19 @@ settlement still work for anyone if the worker stops. `node apps/worker/dist/reb
 from the indexed event log.
 
 Set `WEBHOOK_SECRET_KEK` (the same value as the API's) to turn on webhook delivery.
+
+Housekeeping runs on its own timers inside the worker, and a failure there never holds up indexing or keepers:
+
+| Job | Every | Does |
+|---|---|---|
+| Assets | 10 min (full refresh 6 h) | Names each asset from its feed, only with a symbol that hashes to the onchain assetId; stores feed decimals; adds Robinhood's name, logo and status for Stock Tokens |
+| Corporate actions | 1 h | Copies Robinhood's dated Stock Token corporate actions for this chain, shown on call pages |
+| Reconcile | 1 h | Compares totals and a rotating sample of channels, calls and subscriptions with the chain at the indexed block; differences are logged as `RECONCILE_MISMATCH`, recorded, and shown in `/v1/health` |
+| Cleanup | 1 day | After 90 days: removes sealed delivery copies, ended sessions, webhook attempts and finished events, old keeper bookkeeping and IP hashes |
+
+`ROBINHOOD_API=off` skips the Robinhood lookups. Set `SENTRY_DSN` on the worker and API (and `NEXT_PUBLIC_SENTRY_DSN`
+and `SENTRY_DSN` on the website) to report errors; reports carry no cookies, headers, request contents, IPs or
+secrets.
 
 ## API
 

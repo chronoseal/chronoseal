@@ -29,6 +29,8 @@ const schema = z.object({
   DRAND_CHAIN_HASH: z.string().default("52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"),
   STALE_AFTER_MS: z.coerce.number().int().positive().default(60_000),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  SENTRY_DSN: z.string().url().optional(),
+  SENTRY_ENVIRONMENT: z.string().default("production"),
 });
 
 export type ApiConfig = z.infer<typeof schema>;

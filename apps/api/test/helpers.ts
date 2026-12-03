@@ -124,6 +124,8 @@ export interface TestApi {
   store: MemoryStore;
   chain: { block: bigint; feeds: Record<string, FakeRound[]>; down?: boolean };
   clock: { now: Date };
+  /** What the app reported through onServerError. */
+  serverErrors: { err: unknown; context: Record<string, unknown> }[];
   close(): Promise<void>;
 }
 
@@ -133,6 +135,7 @@ export async function makeApi(opts: { fetchDocument?: (uri: string) => Promise<U
   const kv = new MemoryKv(() => clock.now.getTime());
   const store = new MemoryStore();
   const chain = { block: 1000n, feeds: {} as Record<string, FakeRound[]> };
+  const serverErrors: { err: unknown; context: Record<string, unknown> }[] = [];
   const app = await buildApp({
     settings,
     db,
@@ -147,9 +150,11 @@ export async function makeApi(opts: { fetchDocument?: (uri: string) => Promise<U
     fetchDocument: opts.fetchDocument ?? (async (uri) => store.objects.get(uri.replace("https://assets.test/", ""))?.body ?? Promise.reject(new Error("404"))),
     streamPollMs: opts.streamPollMs ?? 20,
     heartbeatMs: opts.heartbeatMs ?? 50,
+    onServerError: (err, context) => serverErrors.push({ err, context }),
   });
   await app.ready();
   return {
+    serverErrors,
     app,
     db,
     kv,

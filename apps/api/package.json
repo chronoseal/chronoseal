@@ -18,6 +18,7 @@
     "@chronoseal/chain": "workspace:*",
     "@chronoseal/core": "workspace:*",
     "@chronoseal/db": "workspace:*",
+    "@chronoseal/monitoring": "workspace:*",
     "@chronoseal/outbound": "workspace:*",
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",

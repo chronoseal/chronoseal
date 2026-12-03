@@ -10,7 +10,7 @@ import { openDelivery } from "@/lib/inbox";
 import { useDeliveries } from "@/lib/my";
 import { useAssets, useConfig } from "@/lib/queries";
 
-const REASON = { NO_CIPHERTEXT: "Not delivered yet", WRONG_KEY: "Sealed to a different key", MALFORMED: "Unreadable" } as const;
+const REASON = { NO_CIPHERTEXT: "Expired from the relay — the call is public now", WRONG_KEY: "Sealed to a different key", MALFORMED: "Unreadable" } as const;
 
 /** Refreshes the inbox when the API pushes a delivery for this account. */
 function useDeliveryStream() {
@@ -111,7 +111,9 @@ export function Inbox() {
               ))}
             </tbody>
           </Table>
-          <p className="t-body-s text-ink-2">Showing the last 90 days. The SDK reads your full history: <code className="t-code">chronoseal inbox</code>.</p>
+          <p className="t-body-s text-ink-2">
+            Showing the last 90 days. Sealed copies are removed after that; by then every call has long been public on its call page.
+          </p>
         </>
       )}
     </section>

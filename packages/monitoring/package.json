@@ -1,0 +1,21 @@
+{
+  "name": "@chronoseal/monitoring",
+  "version": "0.1.0",
+  "description": "Chronoseal error reporting: Sentry for the worker and API, with personal data removed before sending",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./scrub": { "types": "./dist/scrub.d.ts", "import": "./dist/scrub.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "@sentry/node": "^11.23.0" },
+  "devDependencies": { "@types/node": "^22.15.0", "typescript": "^5.8.0", "vitest": "^3.1.0" }
+}

@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
 import type { Address as Addr } from "viem";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { FeedReader } from "@chronoseal/chain";
-import { assets, calls, channelAssets, channels, feedRoundCache, feeds as feedTable } from "@chronoseal/db";
+import { assets, calls, channelAssets, channels, corporateActions, feedRoundCache, feeds as feedTable } from "@chronoseal/db";
 import { ApiError, notFound } from "../lib/errors.js";
 import { formatCall } from "../lib/format.js";
 import { CallStatus, Hex32, Limit, UintParam } from "../lib/schemas.js";
@@ -48,7 +48,7 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
       .from(calls)
       .innerJoin(channels, eq(channels.channelId, calls.channelId))
       .leftJoin(assets, eq(assets.assetId, calls.assetId))
-        .leftJoin(feedTable, eq(feedTable.address, assets.feedAddress))
+      .leftJoin(feedTable, eq(feedTable.address, assets.feedAddress))
       .where(eq(calls.callId, callId));
     if (!r) throw notFound("CALL_NOT_FOUND", `Call ${callId} does not exist or is not indexed yet.`);
     return r;
@@ -56,8 +56,25 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get("/v1/calls/:callId", { schema: { tags: ["public"], summary: "Call detail with lifecycle times and transactions", params: CallParams } }, async (req) => {
     const r = await loadCall(req.params.callId);
-    return formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol, priceDecimals: r.priceDecimals });
+    const out = formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol, priceDecimals: r.priceDecimals });
+    return { ...out, corporateActions: await actionsDuring(r.call.assetId ? r.symbol : null, r.call.committedAt, r.horizonS) };
   });
+
+  /**
+   * Stock Token corporate actions dated inside a call's horizon (UTC days, inclusive). Only for
+   * opened calls: a sealed call's asset isn't known, and asking would reveal nothing anyway.
+   */
+  async function actionsDuring(symbol: string | null, committedAt: Date, horizonS: number) {
+    if (!symbol) return [];
+    const from = committedAt.toISOString().slice(0, 10);
+    const to = new Date(committedAt.getTime() + horizonS * 1000).toISOString().slice(0, 10);
+    const rows = await db
+      .select()
+      .from(corporateActions)
+      .where(and(eq(corporateActions.tokenSymbol, symbol), gte(corporateActions.processDate, from), lte(corporateActions.processDate, to)))
+      .orderBy(asc(corporateActions.processDate));
+    return rows.map((a) => ({ id: a.id, type: a.type, status: a.status, processDate: a.processDate, details: a.details }));
+  }
 
   app.get(
     "/v1/calls/:callId/rounds-hint",

@@ -56,3 +56,13 @@ describe("channel filters", () => {
     });
   });
 });
+
+describe("corporate actions", () => {
+  it("describes splits and dividends in one line", async () => {
+    const { describeAction } = await import("@/lib/corporate");
+    expect(describeAction({ id: "1", type: "FORWARD_SPLIT", status: "COMPLETED", processDate: "2026-06-15", details: { forwardSplit: { oldRate: "1", newRate: "4" } } })).toBe("Stock split 1 → 4 on 2026-06-15");
+    expect(describeAction({ id: "2", type: "CASH_DIVIDEND", status: "IN_PROGRESS", processDate: "2026-07-01", details: { cashDividend: { rate: "0.25" } } })).toBe("Cash dividend $0.25 a share on 2026-07-01 (in progress)");
+    expect(describeAction({ id: "3", type: "NAME_CHANGE", status: "COMPLETED", processDate: "2026-08-01", details: { nameChange: {} } })).toBe("Name change on 2026-08-01");
+    expect(describeAction({ id: "4", type: "CASH_DIVIDEND", status: "COMPLETED", processDate: "2026-08-01", details: { cashDividend: { rate: "<b>x</b>" } } })).toBe("Cash dividend on 2026-08-01");
+  });
+});

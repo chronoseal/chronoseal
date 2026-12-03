@@ -12,6 +12,11 @@ import { TxSender } from "./keepers/sender.js";
 import { WebhookDispatcher } from "@chronoseal/outbound";
 import { MetadataFetcher } from "./metadata.js";
 import { recomputeDay, recomputeRecords } from "./stats/job.js";
+import { AssetRefresher } from "./assets.js";
+import { CorporateActionSync } from "./corporate.js";
+import { pruneOld } from "./prune.js";
+import { Reconciler } from "./reconcile.js";
+import { captureError, flushMonitoring } from "./monitoring.js";
 
 export interface WorkerParts {
   db: Database;
@@ -20,6 +25,9 @@ export interface WorkerParts {
   keepers?: Keepers;
   webhooks?: WebhookDispatcher;
   metadata: MetadataFetcher;
+  assets: AssetRefresher;
+  corporate?: CorporateActionSync;
+  reconciler: Reconciler;
   log: Logger;
   close(): Promise<void>;
 }
@@ -48,12 +56,39 @@ export async function buildWorker(cfg: WorkerConfig, decryptor?: Decryptor): Pro
   if (cfg.WEBHOOK_SECRET_KEK) webhooks = new WebhookDispatcher(db, cfg.WEBHOOK_SECRET_KEK);
   else log.warn("WEBHOOK_SECRET_KEK is not set; webhook delivery is off");
   const metadata = new MetadataFetcher(db, undefined, undefined, log.child({ part: "metadata" }));
-  return { db, client, indexer, keepers, webhooks, metadata, log, close };
+  const rh = cfg.ROBINHOOD_API === "on";
+  const assets = new AssetRefresher(db, client, cfg.CHAIN_ID, rh ? undefined : offline, log.child({ part: "assets" }));
+  const corporate = rh ? new CorporateActionSync(db, cfg.CHAIN_ID, undefined, log.child({ part: "corporate-actions" })) : undefined;
+  const reconciler = new Reconciler(db, client, contracts, cfg.RECONCILE_SAMPLE, log.child({ part: "reconcile" }));
+  return { db, client, indexer, keepers, webhooks, metadata, assets, corporate, reconciler, log, close };
 }
 
 /** Runs the worker until SIGINT/SIGTERM. One instance per keeper key. */
 export async function runWorker(parts: WorkerParts, cfg: WorkerConfig): Promise<void> {
-  const { indexer, keepers, webhooks, metadata, log, db } = parts;
+  const { indexer, keepers, webhooks, metadata, assets, corporate, reconciler, log, db } = parts;
+  // Housekeeping runs on its own timers and its failures never hold up indexing or keepers.
+  const jobs = [
+    periodic("assets", cfg.ASSET_CHECK_INTERVAL_MS, async () => {
+      const r = await assets.tick(new Date(Date.now() - cfg.ASSET_REFRESH_INTERVAL_MS));
+      if (r.checked) log.info(r, "assets refreshed");
+    }),
+    ...(corporate
+      ? [
+          periodic("corporate-actions", cfg.CORPORATE_ACTIONS_INTERVAL_MS, async () => {
+            const r = await corporate.tick();
+            if (r.stored) log.info(r, "corporate actions");
+          }),
+        ]
+      : []),
+    periodic("reconcile", cfg.RECONCILE_INTERVAL_MS, async () => {
+      const r = await reconciler.run();
+      if (r && !r.mismatches.length) log.info({ block: r.block, checked: r.checked }, "database matches the chain");
+    }),
+    periodic("prune", cfg.PRUNE_INTERVAL_MS, async () => {
+      const r = await pruneOld(db, new Date(), cfg.RETENTION_DAYS);
+      log.info(r, "old data removed");
+    }),
+  ];
   let stopping = false;
   const stop = () => {
     stopping = true;
@@ -83,17 +118,47 @@ export async function runWorker(parts: WorkerParts, cfg: WorkerConfig): Promise<
         await recomputeDay(db, new Date());
         lastStats = Date.now();
       }
+      for (const job of jobs) await job(log);
       failures = 0;
       await sleep(cfg.INDEXER_POLL_MS);
     } catch (e) {
       failures++;
       const level = failures >= 5 ? "error" : "warn";
       log[level]({ err: e, failures, alert: failures >= 5 ? "WORKER_FAILING" : undefined }, "worker tick failed");
+      if (failures >= 5) captureError(e, { part: "worker", failures });
       await sleep(Math.min(30_000, 1000 * 2 ** Math.min(failures, 5)));
     }
   }
   log.info("worker stopped");
+  await flushMonitoring();
   await parts.close();
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Robinhood lookups switched off: Stock Token names and logos stay empty. */
+const offline = async (): Promise<unknown> => {
+  throw new Error("Robinhood API switched off (ROBINHOOD_API=off)");
+};
+
+/**
+ * A job that runs at most once per interval. A failure is logged and reported, then retried at
+ * the next interval; it never throws into the main loop.
+ */
+export function periodic(name: string, intervalMs: number, fn: () => Promise<void>, clock: () => number = Date.now) {
+  let last = -Infinity;
+  let failures = 0;
+  return async (log: Logger): Promise<void> => {
+    const now = clock();
+    if (now - last < intervalMs) return;
+    last = now;
+    try {
+      await fn();
+      failures = 0;
+    } catch (e) {
+      failures++;
+      log.warn({ job: name, err: e, failures, alert: failures >= 3 ? "JOB_FAILING" : undefined }, `${name} failed; retrying next interval`);
+      if (failures >= 3) captureError(e, { job: name, failures });
+    }
+  };
+}

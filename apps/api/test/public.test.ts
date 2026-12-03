@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { indexedBlocks } from "@chronoseal/db";
+import { auditLog, corporateActions, indexedBlocks } from "@chronoseal/db";
 import { APP_URL, BTC, ETH, FEED_BTC, FEED_ETH, T0, makeApi, nextIp, roundsEvery, seed, wallet, type Seed, type TestApi } from "./helpers.js";
 import { csvCell, scoreSeries } from "../src/routes/channels.js";
 
@@ -16,6 +16,23 @@ afterAll(async () => t?.close());
 const get = (url: string, ip = "203.0.113.9") => t.app.inject({ method: "GET", url, remoteAddress: ip });
 
 describe("conventions", () => {
+  it("reports server errors with the route pattern only", async () => {
+    const original = t.db.select.bind(t.db);
+    (t.db as { select: unknown }).select = () => {
+      throw new Error("query failed");
+    };
+    try {
+      const r = await get("/v1/sellers/0x00000000000000000000000000000000000000aa?ref=secret", nextIp());
+      expect(r.statusCode).toBe(500);
+      expect(r.json().error.code).toBe("INTERNAL");
+    } finally {
+      (t.db as { select: unknown }).select = original;
+    }
+    const last = t.serverErrors.at(-1)!;
+    expect(last.context).toEqual({ route: "/v1/sellers/:address", method: "GET", requestId: expect.stringMatching(/^req_/) });
+    expect(JSON.stringify(last.context)).not.toContain("secret");
+  });
+
   it("lets the website read with credentials and refuses other origins", async () => {
     const ok = await t.app.inject({ method: "GET", url: "/v1/stats", headers: { origin: APP_URL } });
     expect(ok.headers["access-control-allow-origin"]).toBe(APP_URL);
@@ -75,6 +92,9 @@ describe("health and config", () => {
     expect(r.json()).toMatchObject({ ok: true, db: true, redis: true, rpc: true, indexerLagBlocks: 10, indexerLagSeconds: null });
     await t.db.insert(indexedBlocks).values({ blockNumber: 990n, blockHash: "0x01", parentHash: "0x00", timestamp: new Date("2026-11-20T11:58:30Z") });
     expect((await get("/v1/health", nextIp())).json().indexerLagSeconds).toBe(90);
+    expect((await get("/v1/health", nextIp())).json().reconcile).toBeNull();
+    await t.db.insert(auditLog).values({ action: "reconcile", target: "990", meta: { checked: 40, mismatches: [], mismatchCount: 2 }, at: new Date("2026-11-20T11:00:00Z") });
+    expect((await get("/v1/health", nextIp())).json().reconcile).toEqual({ at: "2026-11-20T11:00:00.000Z", block: "990", mismatches: 2 });
     t.kv.down = true;
     try {
       const down = await get("/v1/health", nextIp());
@@ -224,6 +244,17 @@ describe("calls", () => {
     expect(one).toMatchObject({ callId: "100", channelId: "1", seq: "0", status: "RESOLVED", resolveTx: expect.stringMatching(/^0x/) });
     expect(one.revealed.start.roundId).toBe(((1n << 64n) | 10n).toString());
     expect(one.revealed.priceDecimals).toBe(8);
+    expect(one.corporateActions).toEqual([]);
+    const day = one.committedAt.slice(0, 10);
+    await t.db.insert(corporateActions).values([
+      { id: "0xa1", tokenSymbol: "ETH/USD", type: "CASH_DIVIDEND", status: "COMPLETED", processDate: day, details: { cashDividend: { rate: "0.25" } }, fetchedAt: T0 },
+      { id: "0xa2", tokenSymbol: "ETH/USD", type: "FORWARD_SPLIT", status: "COMPLETED", processDate: "2020-01-01", details: {}, fetchedAt: T0 },
+    ]);
+    expect((await get("/v1/calls/100")).json().corporateActions).toEqual([
+      { id: "0xa1", type: "CASH_DIVIDEND", status: "COMPLETED", processDate: day, details: { cashDividend: { rate: "0.25" } } },
+    ]);
+    // A sealed call names no asset, so nothing is matched against it.
+    expect((await get("/v1/calls/139")).json().corporateActions).toEqual([]);
     expect((await get("/v1/calls/999")).json().error.code).toBe("CALL_NOT_FOUND");
   });
 

@@ -7,9 +7,9 @@ description: Every route, grouped by who can call it.
 
 | Route | Returns |
 |---|---|
-| `GET /v1/health` | Liveness, database and RPC status, indexer lag in blocks and seconds |
+| `GET /v1/health` | Liveness, database and RPC status, indexer lag in blocks and seconds, and the last database-against-chain check |
 | `GET /v1/config` | Chain ID, contract addresses, USDG decimals, drand chain, sign-in settings, horizons, periods, fee and limits |
-| `GET /v1/assets` | Assets with their price feeds and latest prices |
+| `GET /v1/assets` | Assets with their price feeds, latest prices and, for Stock Tokens, Robinhood's name, logo and status |
 | `GET /v1/stats` | Protocol totals |
 | `GET /v1/stats/daily?from&to` | Daily series, UTC days |
 | `GET /v1/channels` | Browse channels. Filters: `asset` (repeatable), `horizon`, `period`, `verdict`, `accepting`, `maxPrice`; `sort` = `skill`, `calls`, `newest`, `price`, `subscribers`, `revenue` |
@@ -18,9 +18,12 @@ description: Every route, grouped by who can call it.
 | `GET /v1/channels/{id}/score-series` | Running mean score after each scored call (at most 500 points) |
 | `GET /v1/channels/{id}/export?format=json\|csv` | Redirects to a file of every scored call |
 | `GET /v1/calls?status&limit` | Latest calls across channels |
-| `GET /v1/calls/{id}` | One call with its evidence |
+| `GET /v1/calls/{id}` | One call with its evidence, and any Stock Token corporate actions dated inside its horizon |
 | `GET /v1/calls/{id}/rounds-hint` | Candidate Chainlink rounds for resolving by hand |
 | `GET /v1/sellers/{address}` | Seller profile and channels |
+
+Deliveries keep their sealed copy for 90 days; after that `ciphertext` is `null`. Every call is public long before
+then, from its call page or `GET /v1/calls/{id}`.
 
 ## Signed in
 

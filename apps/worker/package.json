@@ -17,6 +17,7 @@
     "@chronoseal/chain": "workspace:*",
     "@chronoseal/core": "workspace:*",
     "@chronoseal/db": "workspace:*",
+    "@chronoseal/monitoring": "workspace:*",
     "@chronoseal/outbound": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pino": "^10.4.0",

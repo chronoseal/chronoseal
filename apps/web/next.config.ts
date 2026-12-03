@@ -8,6 +8,9 @@ const walletConnect = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "") !
 // WalletConnect relays, its wallet registry and the verify frame, only when a project is configured.
 const wcConnect = walletConnect ? " https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://*.reown.com wss://*.reown.com" : "";
 const wcImages = walletConnect ? " https://*.walletconnect.com https://*.reown.com" : "";
+const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
+// Browser error reports go to the DSN's own host only.
+const sentryConnect = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
 const wcFrames = walletConnect ? "frame-src https://verify.walletconnect.com https://verify.walletconnect.org" : "frame-src 'none'";
 
 /** Content Security Policy: same-origin scripts and styles, data from the API, no framing. */
@@ -17,7 +20,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${wcImages}`,
   "font-src 'self'",
-  `connect-src 'self' ${apiOrigin} ${rpcOrigin}${wcConnect}`,
+  `connect-src 'self' ${apiOrigin} ${rpcOrigin}${wcConnect}${sentryConnect}`,
   wcFrames,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -29,6 +32,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@chronoseal/ui", "@chronoseal/core"],
+  // Server-side error reporting stays a plain Node dependency, outside the bundles.
+  serverExternalPackages: ["@chronoseal/monitoring", "@sentry/node"],
   // Optional peer modules of the wallet libraries that the browser build doesn't need.
   webpack: (cfg) => {
     cfg.externals = [...(Array.isArray(cfg.externals) ? cfg.externals : []), "pino-pretty", "lokijs", "encoding"];

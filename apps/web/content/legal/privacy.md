@@ -14,8 +14,12 @@ Everything you do on Robinhood Chain — your address, subscriptions, payments, 
 
 - **Wallet address and sign-in signatures**, to let you sign in to the app and API.
 - **Delivery keys**, which are public keys you register onchain. Your delivery secret stays on your device.
-- **Encrypted deliveries**, which the relay stores and passes on. We can't read them.
-- **Request logs** (IP address, user agent, path, time), kept for a limited time for security and rate limiting.
+- **Encrypted deliveries**, which the relay stores and passes on. We can't read them. They are removed after 90 days,
+  when every call has long been public.
+- **Request logs** (IP address, user agent, path, time), kept for a limited time for security and rate limiting. Hashed
+  IP addresses in our security log are removed after 90 days, as are ended sessions.
+- **Error reports**, if we turn error monitoring on: the error and the page or route where it happened. Cookies,
+  headers, IP addresses, wallet sessions and request contents are removed before a report is sent.
 - **A country code** from our hosting provider, to show the eligibility notice and restrict features where required. We don't store it.
 
 ## Cookies

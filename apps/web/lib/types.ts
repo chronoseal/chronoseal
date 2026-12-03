@@ -90,6 +90,16 @@ export interface Call {
   finality: "soft" | "final";
   /** Present on the latest-calls list. */
   channel?: { name: string | null; horizonSeconds: number };
+  /** Present on call detail: Stock Token corporate actions dated inside the horizon. */
+  corporateActions?: CorporateAction[];
+}
+
+export interface CorporateAction {
+  id: string;
+  type: string;
+  status: string;
+  processDate: string;
+  details: Record<string, unknown>;
 }
 
 export interface Stats {

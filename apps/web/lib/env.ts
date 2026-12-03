@@ -13,6 +13,9 @@ export const env = {
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "",
   /** Chainlink L2 sequencer uptime feed; without one the sequencer banner stays hidden. */
   sequencerFeed: process.env.NEXT_PUBLIC_SEQUENCER_UPTIME_FEED ?? "",
+  /** Error reporting from browsers; off when empty. */
+  sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN ?? "",
+  sentryEnvironment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "production",
 } as const;
 
 export const explorer = {

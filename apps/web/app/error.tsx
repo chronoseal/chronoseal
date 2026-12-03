@@ -1,8 +1,11 @@
 "use client";
+import { useEffect } from "react";
 import { Button } from "@chronoseal/ui";
 import { Container } from "@/components/site/Page";
+import { reportError } from "@/lib/monitoring";
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => reportError(error, "page"), [error]);
   return (
     <Container className="py-24 md:py-32">
       <span className="t-label text-ink-2">500</span>

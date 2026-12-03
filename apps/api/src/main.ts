@@ -3,6 +3,7 @@ import { createPublicClient, erc20Abi, fallback, http, type PublicClient } from 
 import pino from "pino";
 import { assertChain, parseDeployment, robinhoodChain } from "@chronoseal/chain";
 import { connect } from "@chronoseal/db";
+import { captureError, flushMonitoring, initMonitoring } from "@chronoseal/monitoring";
 import { buildApp } from "./app.js";
 import { loadConfig, settingsFrom } from "./config.js";
 import { MemoryKv, RedisKv, type Kv } from "./lib/kv.js";
@@ -12,6 +13,7 @@ const REDACT = ["req.headers.authorization", "req.headers.cookie", "res.headers[
 
 async function main() {
   const cfg = loadConfig();
+  initMonitoring({ service: "api", dsn: cfg.SENTRY_DSN, environment: cfg.SENTRY_ENVIRONMENT, release: process.env.RELEASE });
   const log = pino({ level: cfg.LOG_LEVEL, redact: REDACT });
   const urls = [cfg.RPC_HTTP_URL_PRIMARY, cfg.RPC_HTTP_URL_SECONDARY].filter((u): u is string => !!u);
   const chain = { ...robinhoodChain, id: cfg.CHAIN_ID };
@@ -35,11 +37,12 @@ async function main() {
     store = new MemoryStore(`${cfg.APP_URL.replace(/\/$/, "")}/assets`);
   }
 
-  const app = await buildApp({ settings: settingsFrom(cfg), db, kv, store, client, deployment, usdgDecimals, log });
+  const app = await buildApp({ settings: settingsFrom(cfg), db, kv, store, client, deployment, usdgDecimals, log, onServerError: captureError });
   const shutdown = async () => {
     await app.close();
     await kv.close();
     await close();
+    await flushMonitoring();
     process.exit(0);
   };
   process.on("SIGINT", () => void shutdown());
@@ -47,7 +50,9 @@ async function main() {
   await app.listen({ port: cfg.PORT, host: cfg.HOST });
 }
 
-main().catch((e: unknown) => {
+main().catch(async (e: unknown) => {
   console.error(e);
+  captureError(e, { phase: "startup" });
+  await flushMonitoring();
   process.exit(1);
 });

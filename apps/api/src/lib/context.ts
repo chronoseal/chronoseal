@@ -19,6 +19,8 @@ export interface ApiDeps {
   usdgDecimals: number;
   log?: Logger;
   now?: () => Date;
+  /** Called for every 5xx with the error and the route pattern, for error reporting. */
+  onServerError?: (err: unknown, context: Record<string, unknown>) => void;
   /** DNS resolver for webhook URL checks (tests replace it). */
   resolver?: Resolver;
   /** How often the public stream polls for new chain events. */

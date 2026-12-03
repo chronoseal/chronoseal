@@ -188,13 +188,13 @@ jobs:
           pnpm exec drizzle-kit generate --name check
           test -z "$(git status --porcelain -- migrations)"
       - name: Build and typecheck
-        run: pnpm turbo run build typecheck --filter=@chronoseal/core --filter=@chronoseal/chain --filter=@chronoseal/db --filter=@chronoseal/outbound --filter=@chronoseal/worker --filter=@chronoseal/api --filter=@chronoseal/sdk --filter=@chronoseal/mcp --filter=@chronoseal/testkit
+        run: pnpm turbo run build typecheck --filter=@chronoseal/core --filter=@chronoseal/chain --filter=@chronoseal/db --filter=@chronoseal/outbound --filter=@chronoseal/monitoring --filter=@chronoseal/worker --filter=@chronoseal/api --filter=@chronoseal/sdk --filter=@chronoseal/mcp --filter=@chronoseal/testkit
       - name: Tests (local chain, in-process Postgres, Redis, drand quicknet)
         env:
           NETWORK_TESTS: "1"
           REDIS_URL: redis://127.0.0.1:6379
         run: |
-          for p in packages/testkit packages/db packages/outbound apps/worker apps/api packages/sdk packages/mcp; do
+          for p in packages/testkit packages/db packages/outbound packages/monitoring apps/worker apps/api packages/sdk packages/mcp; do
             (cd "$p" && pnpm exec vitest run --no-file-parallelism)
           done
       - name: Python client (shared rules, cross-language crypto, local chain)

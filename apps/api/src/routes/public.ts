@@ -4,7 +4,7 @@ import type { Address as Addr } from "viem";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { FeedReader, aggregatorProxyAbi, configAbi } from "@chronoseal/chain";
 import { HORIZONS, PERIODS } from "@chronoseal/core";
-import { assets, channels, feeds as feedTable, indexedBlocks, indexerCursor, protocolStatsDaily, sellers } from "@chronoseal/db";
+import { assets, auditLog, channels, feeds as feedTable, indexedBlocks, indexerCursor, protocolStatsDaily, sellers } from "@chronoseal/db";
 import { notFound, ApiError } from "../lib/errors.js";
 import { usdg, iso } from "../lib/format.js";
 import { expandChannels } from "../lib/queries.js";
@@ -49,6 +49,15 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
           .catch(() => [{ t: null }])
       : [{ t: null }];
     const indexedAt = indexed?.t ? new Date(indexed.t).getTime() / 1000 : null;
+    const [rec] = dbOk
+      ? await db
+          .select({ at: auditLog.at, target: auditLog.target, meta: auditLog.meta })
+          .from(auditLog)
+          .where(eq(auditLog.action, "reconcile"))
+          .orderBy(desc(auditLog.id))
+          .limit(1)
+          .catch(() => [])
+      : [];
     const body = {
       ok: dbOk && redisOk && latest !== undefined,
       db: dbOk,
@@ -57,6 +66,10 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       indexerLagBlocks: latest !== undefined && latest !== null && cursor ? Number(latest - cursor.lastBlock) : null,
       /** How far chain data behind the API is, from block timestamps. */
       indexerLagSeconds: head && indexedAt !== null ? Math.max(0, Math.round(Number(head.timestamp) - indexedAt)) : null,
+      /** The worker's last comparison of the database with the chain. Differences don't fail the check: the data is still served. */
+      reconcile: rec
+        ? { at: rec.at.toISOString(), block: rec.target, mismatches: Number((rec.meta as { mismatchCount?: number } | null)?.mismatchCount ?? 0) }
+        : null,
     };
     return reply.status(body.ok ? 200 : 503).send(body);
   });
@@ -115,6 +128,8 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
         enabled: a.enabled,
         disabledAt: iso(a.disabledAt),
         logoUrl: a.logoUrl,
+        /** Robinhood's status for a Stock Token (ACTIVE or INACTIVE); null for crypto. */
+        issuerStatus: a.rhStatus,
         price,
       });
     }

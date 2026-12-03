@@ -152,6 +152,8 @@ export async function buildApp(deps: ApiDeps): Promise<App> {
     if (e.code === "FST_ERR_CTP_BODY_TOO_LARGE" || e.statusCode === 413) return send(413, "PAYLOAD_TOO_LARGE", "The request body is too large.");
     if (e.statusCode && e.statusCode >= 400 && e.statusCode < 500) return send(400, "VALIDATION_FAILED", e.message ?? "The request is not valid.");
     req.log.error({ err }, "request failed");
+    // Only the route pattern goes with the report: no URL values, query, body or headers.
+    deps.onServerError?.(err, { route: req.routeOptions?.url ?? "unknown", method: req.method, requestId: req.id });
     if (isDependencyDown(err)) return send(503, "SERVICE_UNAVAILABLE", "A service the API depends on is unavailable. Try again shortly.");
     return send(500, "INTERNAL", "Something went wrong. The error has been logged.");
   });

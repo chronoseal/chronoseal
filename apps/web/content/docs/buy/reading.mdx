@@ -15,5 +15,8 @@ Calls arrive in three ways:
 Every client checks that the opened call hashes to the onchain commitment. A call that fails this check was altered in
 transit and shouldn't be relied on.
 
+Sealed copies stay on the relay for 90 days. Horizons are at most 7 days, so by then every call is public on its call
+page.
+
 Each call says when it was committed. Its horizon runs from that block's time, and the price that counts is Chainlink's
 first price after it.
