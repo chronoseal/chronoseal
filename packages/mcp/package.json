@@ -1,0 +1,35 @@
+{
+  "name": "@chronoseal/mcp",
+  "version": "0.1.0",
+  "description": "Chronoseal MCP server: let an AI agent browse, buy and sell scored trading calls",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "chronoseal-mcp": "./dist/main.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7",
+    "@chronoseal/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

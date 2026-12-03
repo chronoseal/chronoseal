@@ -8,3 +8,4 @@ export { generateDeliverySecret, deliveryPublicKey, sealForSubscriber, openSeale
 export { lockToRound, lockedRound, lockRoundFor, roundAtOrAfter, roundTime, DrandOpener, QUICKNET, OPEN_MARGIN_SECONDS } from "./tlock.js";
 export { Journal, defaultJournalDir, type JournalEntry } from "./journal.js";
 export { PINNED_DEPLOYMENTS } from "./deployments.js";
+export { callBookAbi, configAbi, escrowAbi, getCall, getChannel, getSubscription, type ChainCall, type ChainChannel, type ChainSubscription } from "@chronoseal/chain";

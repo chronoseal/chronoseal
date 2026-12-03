@@ -16,6 +16,7 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `apps/worker` | Indexer with reorg handling, keepers (resolve, expire, close, settle), record statistics, webhook delivery and channel metadata checks |
 | `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/sdk` | TypeScript SDK and the `chronoseal` CLI for sellers, buyers and anyone verifying results |
+| `packages/mcp` | MCP server exposing the SDK to AI agents, with a daily spending limit |
 | `packages/testkit` | Local Anvil chain with the contracts and mock feeds, for integration tests |
 | `fixtures` | Shared test vectors. TypeScript, Solidity and Python must all produce exactly these values |
 | `scripts/guard.mjs` | Repository guard used by the git hooks and CI |
@@ -32,7 +33,7 @@ pnpm install          # also points git at the hooks in .githooks
 pnpm --filter @chronoseal/core test
 cd packages/contracts && forge test && cd ../..
 pnpm --filter @chronoseal/chain abis        # after contract changes: regenerate ABIs
-for p in packages/testkit packages/db packages/outbound apps/worker apps/api packages/sdk; do (cd $p && pnpm exec vitest run --no-file-parallelism); done
+for p in packages/testkit packages/db packages/outbound apps/worker apps/api packages/sdk packages/mcp; do (cd $p && pnpm exec vitest run --no-file-parallelism); done
 ```
 
 The chain, database, worker and API tests start a local Anvil chain (chain ID 4663) with mock feeds and use an
