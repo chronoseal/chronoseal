@@ -12,8 +12,17 @@ export class ApiRequestError extends Error {
 
 type Query = Record<string, string | number | boolean | undefined | (string | number)[]>;
 
+/**
+ * Where the server reaches the API. API_INTERNAL_URL lets server-side rendering use a private
+ * address (same host, or an internal network) while browsers use the public one.
+ */
+function base(): string {
+  if (typeof window === "undefined" && process.env.API_INTERNAL_URL) return process.env.API_INTERNAL_URL.replace(/\/$/, "");
+  return env.apiUrl;
+}
+
 export function apiUrl(path: string, query?: Query): string {
-  const u = new URL(`${env.apiUrl}${path}`);
+  const u = new URL(`${base()}${path}`);
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v === undefined || v === "") continue;
     for (const item of Array.isArray(v) ? v : [v]) u.searchParams.append(k, String(item));

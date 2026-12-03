@@ -66,3 +66,17 @@ describe("corporate actions", () => {
     expect(describeAction({ id: "4", type: "CASH_DIVIDEND", status: "COMPLETED", processDate: "2026-08-01", details: { cashDividend: { rate: "<b>x</b>" } } })).toBe("Cash dividend on 2026-08-01");
   });
 });
+
+describe("API address", () => {
+  it("uses API_INTERNAL_URL on the server only", async () => {
+    const { apiUrl } = await import("@/lib/api");
+    const before = apiUrl("/stats");
+    process.env.API_INTERNAL_URL = "http://127.0.0.1:4000/v1/";
+    try {
+      // jsdom defines window, so this runs as the browser would and ignores the internal address.
+      expect(apiUrl("/stats")).toBe(before);
+    } finally {
+      delete process.env.API_INTERNAL_URL;
+    }
+  });
+});

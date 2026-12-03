@@ -1,0 +1,16 @@
+{
+  "name": "Chronoseal website preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "containerEnv": { "TZ": "UTC", "NEXT_TELEMETRY_DISABLED": "1", "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start-preview.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Chronoseal website (sample data)", "onAutoForward": "openBrowser" },
+    "4000": { "label": "Sample data server", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

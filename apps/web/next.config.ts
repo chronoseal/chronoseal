@@ -11,6 +11,11 @@ const wcImages = walletConnect ? " https://*.walletconnect.com https://*.reown.c
 const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
 // Browser error reports go to the DSN's own host only.
 const sentryConnect = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
+/**
+ * Preview only: when SAMPLE_API is set (the Codespaces preview), /v1 on the site's own address is
+ * passed to the sample-data server, so one forwarded port serves both. Unset in every real deployment.
+ */
+const sampleApi = process.env.SAMPLE_API ?? "";
 const wcFrames = walletConnect ? "frame-src https://verify.walletconnect.com https://verify.walletconnect.org" : "frame-src 'none'";
 
 /** Content Security Policy: same-origin scripts and styles, data from the API, no framing. */
@@ -44,6 +49,9 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/legal/[slug]": ["./content/legal/*.md"],
     "/og": ["./node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff", "./node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff"],
+  },
+  async rewrites() {
+    return sampleApi ? [{ source: "/v1/:path*", destination: `${sampleApi.replace(/\/$/, "")}/v1/:path*` }] : [];
   },
   async headers() {
     return [

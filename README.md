@@ -95,6 +95,16 @@ pnpm --filter @chronoseal/web start
 node apps/web/scripts/crawl.mjs                  # every route and internal link answers, after a build
 ```
 
+### Preview in Codespaces
+
+To look at the website without installing anything, open the repository on GitHub and choose
+**Code → Codespaces → Create codespace on dev**. The codespace installs and builds the website, starts it
+with the sample data in `apps/web/preview/sample-api.mjs`, and opens it on port 3000 after a few minutes.
+Public pages work; signing in and subscribing need a real deployment. Codespaces time comes from the
+personal account that creates it, so delete the codespace when you're done. To run the same preview on
+your own machine: `node apps/web/preview/sample-api.mjs`, then in `apps/web` run
+`SAMPLE_API=http://127.0.0.1:4000 NEXT_PUBLIC_API_URL=http://localhost:3000/v1 pnpm dev`.
+
 The website reads everything from the API and the chain. Wallet sign-in uses the API's EIP-4361 settings, and
 the browser opens deliveries itself with a delivery key derived from a wallet signature, so the server never
 holds a key that can read calls. Docs live in `apps/web/content/docs` as MDX.
