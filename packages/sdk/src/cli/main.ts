@@ -11,7 +11,7 @@ Keys
 
 Seller
   channel create --name <text> --symbols ETH/USD,BTC/USD --horizon 4h --period 7d
-                 --price <usdg> --full-pay-brier <0.05-0.25> [--description <text>]
+                 --price <usdg> --full-pay-brier <0.15-0.245> [--description <text>]
                  [--methodology <text>] [--max-calls-per-day <n>] [--max-subscribers <n>]
   channel list | show <id> | status <id> | price <id> <usdg> | pause <id> | resume <id> | retire <id>
   call <channelId> <symbol> <probUp>          commit one call and deliver it to subscribers
