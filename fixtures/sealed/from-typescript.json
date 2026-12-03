@@ -1,0 +1,17 @@
+{
+  "description": "Sealed boxes made by the TypeScript SDK. Each delivery secret is sha256(seed).",
+  "cases": [
+    {
+      "seed": "sealed-box fixture 1",
+      "publicKey": "0x8bb3b00f62f66209664b40ef6a97601cee36cc19cfbe90d6f0a349b9c1968e54",
+      "plaintext": "{\"assetId\":\"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"channelId\":\"12\",\"probUpBps\":7200,\"salt\":\"0x1111111111111111111111111111111111111111111111111111111111111111\",\"v\":1}",
+      "ciphertext": "SkJQ+xnVgJHkDvWmzyeHbIrT0HMzhdY9QZocoj02pCBr9XQo3W60vi3WaCUYAmbDNRHPWBHJfKLgtCDIVs8oIuL6AGP70Cpqcb9cH9sC3y5CGLPoz7aoTdSzVYhM+o2TXHWNrXM4l/lDYtzrhdtBDM1DDmnralmNlUvthJ0aH5umbE0WcmpVJbpOZzfqL5PW9MlhzB9fEbdNHZh/lQLewzj7Qzeuyji70Hiu3Pxot12RUaRZkvXKJ+qcbTt2zUhZP3HL2uew6FUpej9BVrmgLH/ATXrOTA11+W3SEh7LCMEDqfVGTQA6aYY/Lmx3IDcYcA+ZjA=="
+    },
+    {
+      "seed": "sealed-box fixture 2",
+      "publicKey": "0x1d23dabc57e76933c3b8c9f42c612a86c42b8ed095469eb714e6a09cbb25a747",
+      "plaintext": "short",
+      "ciphertext": "rOcAPViZsCry0d8bPp/VKcWPdPfoJU5ukLvMqAchtwtb7ndmDvg9mnXfoSNfn+Y7vAkx8uI="
+    }
+  ]
+}

@@ -29,3 +29,10 @@ CLAUDE.md
 
 # local chain deployments and scratch data
 .local/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+python/dist/
+.pytest_cache/

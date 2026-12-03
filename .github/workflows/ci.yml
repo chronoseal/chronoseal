@@ -157,7 +157,7 @@ jobs:
       - name: ABIs are up to date
         run: |
           pnpm --filter @chronoseal/chain abis
-          git diff --exit-code -- packages/chain/src/abis.ts
+          git diff --exit-code -- packages/chain/src/abis.ts python/chronoseal/abis.json
       - name: Migrations are up to date
         working-directory: packages/db
         run: |
@@ -173,3 +173,11 @@ jobs:
           for p in packages/testkit packages/db packages/outbound apps/worker apps/api packages/sdk packages/mcp; do
             (cd "$p" && pnpm exec vitest run --no-file-parallelism)
           done
+      - name: Python client (shared rules, cross-language crypto, local chain)
+        working-directory: python
+        env:
+          NETWORK_TESTS: "1"
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -e ".[test]"
+          .venv/bin/python -m pytest -q

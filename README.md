@@ -17,6 +17,7 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/sdk` | TypeScript SDK and the `chronoseal` CLI for sellers, buyers and anyone verifying results |
 | `packages/mcp` | MCP server exposing the SDK to AI agents, with a daily spending limit |
+| `python` | Python client with the same operations, including a tlock port tested against tlock-js |
 | `packages/testkit` | Local Anvil chain with the contracts and mock feeds, for integration tests |
 | `fixtures` | Shared test vectors. TypeScript, Solidity and Python must all produce exactly these values |
 | `scripts/guard.mjs` | Repository guard used by the git hooks and CI |
@@ -25,6 +26,7 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 
 - Node.js 22 and pnpm 10 (`corepack enable`)
 - Foundry 1.5 (`foundryup`)
+- Python 3.11+ for the Python client
 
 ## Getting started
 
@@ -34,6 +36,7 @@ pnpm --filter @chronoseal/core test
 cd packages/contracts && forge test && cd ../..
 pnpm --filter @chronoseal/chain abis        # after contract changes: regenerate ABIs
 for p in packages/testkit packages/db packages/outbound apps/worker apps/api packages/sdk packages/mcp; do (cd $p && pnpm exec vitest run --no-file-parallelism); done
+(cd python && python3 -m venv .venv && .venv/bin/pip install -e ".[test]" && .venv/bin/python -m pytest -q)
 ```
 
 The chain, database, worker and API tests start a local Anvil chain (chain ID 4663) with mock feeds and use an
