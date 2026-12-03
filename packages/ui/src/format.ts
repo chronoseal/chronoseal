@@ -65,3 +65,12 @@ export function formatUtc(iso: string | Date | null | undefined): string {
   const d = typeof iso === "string" ? new Date(iso) : iso;
   return `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
+
+/** A Chainlink answer at its feed's decimals: two places from 1 upwards, six below. Unknown decimals show the raw integer. */
+export function formatPrice(answer: string | null | undefined, decimals: number | null | undefined): string {
+  if (answer === null || answer === undefined) return "—";
+  if (decimals === null || decimals === undefined) return formatInt(answer);
+  const raw = BigInt(answer);
+  const one = 10n ** BigInt(decimals);
+  return formatUnitsFixed(raw, decimals, raw >= one ? 2 : 6);
+}

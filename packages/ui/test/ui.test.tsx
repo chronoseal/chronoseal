@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Amount, Badge, CallLifecycle, CallStatusBadge, EmptyState, SettlementBreakdown, formatAmount, formatBrier, formatCountdown, formatHorizon, formatScore, formatScoreUnits, shortHash } from "../src";
+import { Amount, Badge, CallLifecycle, CallStatusBadge, EmptyState, SettlementBreakdown, formatAmount, formatBrier, formatCountdown, formatHorizon, formatPrice, formatScore, formatScoreUnits, shortHash } from "../src";
 
 describe("formatting", () => {
   it("shows scores as signed points above a coin flip", () => {
@@ -15,6 +15,10 @@ describe("formatting", () => {
   it("formats Brier, amounts, hashes, horizons and countdowns", () => {
     expect(formatBrier(0.0784)).toBe("0.0784");
     expect(formatAmount(1_234_567_891n, 6)).toBe("1,234.56");
+    expect(formatPrice("341255000000", 8)).toBe("3,412.55");
+    expect(formatPrice("12345678", 8)).toBe("0.123456");
+    expect(formatPrice("5", null)).toBe("5");
+    expect(formatPrice(null, 8)).toBe("—");
     expect(shortHash("0x3f2a00000000000000000000000000000000009c1e")).toBe("0x3f2a…9c1e");
     expect([3600, 14400, 86400, 604800].map(formatHorizon)).toEqual(["1h", "4h", "24h", "7d"]);
     expect(formatCountdown(2 * 3600_000 + 41 * 60_000 + 9_000)).toBe("02:41:09");
