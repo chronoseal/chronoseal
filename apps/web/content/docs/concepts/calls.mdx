@@ -1,0 +1,68 @@
+---
+title: How a call works
+description: From commitment to score, and who can see what along the way.
+---
+
+## The call
+
+A call names one asset of the channel and a probability, between 1% and 99% in steps of 0.01%, that the asset's price
+will be higher at the end of the channel's horizon (1 hour, 4 hours, 24 hours or 7 days). Its canonical form is a small
+JSON document with sorted keys:
+
+```json
+{"assetId":"0x…","channelId":"12","probUpBps":7200,"salt":"0x…","v":1}
+```
+
+`assetId` is `keccak256` of the asset's symbol (for example `ETH/USD`). `salt` is 32 random bytes, so nobody can guess a
+call from its fingerprint.
+
+## 1. Commit
+
+The seller sends `CallBook.commitCall(channelId, commitment, tlockCiphertext)`. The commitment is
+
+```text
+keccak256(abi.encode(chainId, callBook, channelId, assetId, probUpBps, salt))
+```
+
+The block that includes this transaction fixes the call's time. From then on the call can't be changed, deleted or
+skipped. A channel can commit up to its daily limit of calls per UTC day.
+
+## 2. Deliver
+
+The seller's client seals the call to each active subscriber's delivery key (a libsodium sealed box over X25519) and
+posts the boxes to the delivery relay. The relay never sees plaintext. Each subscriber's client opens its box and checks
+the call against the onchain commitment, so a relay can't alter it.
+
+## 3. Time-lock
+
+`tlockCiphertext` is the same call encrypted to a [drand quicknet](https://drand.love) round: the first round at least
+30 seconds after the horizon ends. When the drand network publishes that round, anyone can decrypt the call. The seller
+can't keep a losing call hidden.
+
+## 4. Resolve
+
+After the horizon, anyone can call `CallBook.resolve(callId, assetId, probUpBps, salt, startRoundId, endRoundId)`. The
+contract checks that:
+
+- the revealed values hash to the commitment;
+- `startRoundId` is the first round of the asset's Chainlink feed updated at or after the commit time;
+- `endRoundId` is the first round updated at or after the horizon.
+
+It then records the outcome and score. If the start price came later than the asset's maximum start delay, or not before
+the horizon (a Stock Token call made while markets were closed, for example), the call is **void** and doesn't count.
+
+## 5. Expire
+
+The resolve window (7 days by default) limits how long a call can wait. After it, anyone can call `expire(callId)`. If
+the feed had a price at the horizon, nobody resolving the call means the seller kept it hidden: it scores **−75.00**, worse
+than any real call. If the feed had no price, the call is void.
+
+## Who sees what
+
+| Moment | Seller | Subscriber | Everyone else |
+|---|---|---|---|
+| Commit | Full call | — | Fingerprint |
+| Deliver | Full call | Full call | Fingerprint |
+| Until the horizon | Full call | Full call | Fingerprint |
+| Time-lock opens | Full call | Full call | Full call |
+| Resolved | Score | Score | Score |

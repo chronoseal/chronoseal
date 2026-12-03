@@ -1,0 +1,28 @@
+---
+title: What you have to trust
+description: The assumptions behind a Chronoseal result, and what nobody can do.
+---
+
+## Nobody can
+
+- move money out of escrow except through settlement by the published rule;
+- change a call after it is committed, or hide it past its horizon;
+- change the price, fee or minimum calls of an existing subscription;
+- upgrade or pause the contracts.
+
+## You rely on
+
+- **Chainlink.** Scores are only as good as the price feeds. The contract checks round order itself, but not whether a
+  price was right.
+- **drand.** If the network stopped, a seller could keep calls hidden until the resolve window ends; those calls then
+  score −75.00.
+- **Robinhood Chain.** An outage delays commits, resolutions and settlement. The SDK refuses to commit while the
+  sequencer uptime feed reports the sequencer down.
+- **The contract owner**, for the powers listed on the [security page](/security#owner): the fee (at most 20%, fixed per
+  subscription), the minimum calls (fixed per subscription), the resolve window (2 to 14 days, applies to pending calls),
+  the treasury address, and assets and their feeds.
+
+## Our servers
+
+The API, delivery relay and website see only encrypted calls. Every number they show is recomputed from the chain, and
+[`chronoseal verify`](/docs/verify) checks any call or channel without them.

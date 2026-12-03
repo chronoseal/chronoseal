@@ -8,6 +8,7 @@ import {
   calls,
   chainEvents,
   channelAssets,
+  feeds,
   channelRecords,
   channels,
   indexerCursor,
@@ -36,7 +37,7 @@ export const settings: ApiSettings = {
   appDomain: "app.chronoseal.test",
   appUrl: APP_URL,
   chainId: 4663,
-  corsOrigins: [APP_URL],
+  corsOrigins: [],
   sessionPepper: "01".repeat(32),
   webhookKek: "02".repeat(32),
   ipHashKey: "03".repeat(32),
@@ -74,6 +75,10 @@ export function stubClient(state: { block: bigint; feeds: Record<string, FakeRou
     async getBlockNumber() {
       fail();
       return state.block;
+    },
+    async getBlock() {
+      fail();
+      return { number: state.block, timestamp: BigInt(Math.floor(Date.parse("2026-11-20T12:00:00Z") / 1000)) };
     },
     async readContract({ address, functionName, args }: { address: string; functionName: string; args?: unknown[] }) {
       fail();
@@ -216,6 +221,10 @@ export async function seed(db: Database, addrs: { seller: string; buyer: string;
   const buyer = addrs.buyer.toLowerCase();
   const other = addrs.other.toLowerCase();
   await db.insert(indexerCursor).values({ id: 1, lastBlock: 990n, lastFinalized: 900n, updatedAt: new Date("2026-11-20T11:59:50Z") });
+  await db.insert(feeds).values([
+    { address: FEED_ETH, description: "ETH / USD", decimals: 8 },
+    { address: FEED_BTC, description: "BTC / USD", decimals: 8 },
+  ]);
   await db.insert(assets).values([
     { assetId: ETH, symbol: "ETH/USD", class: "CRYPTO", feedAddress: FEED_ETH, tokenAddress: hex(1, 20), maxStartLagS: 3600, enabled: true },
     { assetId: BTC, symbol: "BTC/USD", class: "CRYPTO", feedAddress: FEED_BTC, tokenAddress: hex(2, 20), maxStartLagS: 3600, enabled: true },

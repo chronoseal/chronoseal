@@ -1,0 +1,29 @@
+---
+title: Channel terms
+description: What a channel fixes, and what you can change later.
+---
+
+| Term | Values | Changeable |
+|---|---|---|
+| Assets | 1 to 20 enabled assets | No |
+| Horizon | 1h, 4h, 24h or 7d | No |
+| Period | 7d or 30d | No |
+| Price | USDG per subscriber per period | Yes, for new subscriptions |
+| Full-pay Brier | 0.15 to 0.245 | No |
+| Calls per day | 1 to 96 per UTC day (default 24, 12, 4 or 1 by horizon) | No |
+| Seats | 1 to 1,000 subscribers (default 100) | No |
+| Accepting subscribers | on or off | Yes |
+| Description, methodology | stored by the API, fingerprint onchain | Yes |
+
+The **full-pay Brier** is the mean Brier score at which you keep the whole price. A lower number is harder to reach and
+more convincing to buyers.
+
+## Description and methodology
+
+`--description` and `--methodology` go into a JSON document whose hash is stored onchain. The site shows them only while
+the stored text matches that hash.
+
+## Retiring
+
+`chronoseal channel retire <id>` is permanent. No new calls or subscribers; open subscriptions run to the end of their
+period and settle normally.

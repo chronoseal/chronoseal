@@ -1,0 +1,31 @@
+---
+title: Settlement
+description: How a subscription's price is split between seller, protocol and buyer.
+---
+
+When a buyer subscribes, the price moves into `SubscriptionEscrow`. The subscription records the price, the protocol
+fee and the minimum calls per period in force at that moment; later changes don't affect it.
+
+After the period ends, settlement takes three kinds of transaction, each open to anyone:
+
+1. `closePeriod(subId)` marks the period over.
+2. `accumulate(subId, endSeq, maxIterations)` adds up the scores of the calls committed during the period, in batches.
+   A call still inside its resolve window blocks this step until someone resolves it; a call past its window is
+   expired on the way.
+3. `finalize(subId)` pays out.
+
+With `n` counted calls, total score `S`, the channel's full-pay Brier `B*` and minimum calls `m`:
+
+```text
+q = 0                                   if n < m
+q = clamp( S / (n × (0.25 − B*)), 0, 1 ) otherwise
+
+seller = price × q × (1 − fee)
+fee    = price × q × fee
+refund = price × (1 − q)
+```
+
+The contract does this in integers, and the three amounts always add up to the price exactly. Void calls don't count
+towards `n`. Unopened calls count, with their −75.00 score.
+
+The SDK's `settle`, the CLI's `chronoseal settle <subId>` and the app's **Settle** button run these steps for you.

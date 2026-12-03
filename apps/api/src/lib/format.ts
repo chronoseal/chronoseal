@@ -95,7 +95,7 @@ export function formatChannel(c: ChannelRow, extra: { sellerName: string | null;
   };
 }
 
-export function formatCall(c: CallRow, extra: { horizonS: number; symbol: string | null }) {
+export function formatCall(c: CallRow, extra: { horizonS: number; symbol: string | null; priceDecimals?: number | null }) {
   const opensAt = new Date(c.committedAt.getTime() + extra.horizonS * 1000);
   const revealed =
     c.status === "COMMITTED" || c.probUpBps === null
@@ -103,6 +103,7 @@ export function formatCall(c: CallRow, extra: { horizonS: number; symbol: string
       : {
           assetId: c.assetId,
           symbol: extra.symbol,
+          priceDecimals: extra.priceDecimals ?? null,
           probUp: c.probUpBps / 10_000,
           probUpBps: c.probUpBps,
           salt: c.salt,

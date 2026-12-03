@@ -1,0 +1,30 @@
+---
+title: Install and configure
+description: The TypeScript client and command-line tool.
+---
+
+```sh
+npm install @chronoseal/sdk
+```
+
+Node.js 20 or later. The package includes the `chronoseal` command.
+
+## Environment
+
+| Variable | Needed for | Meaning |
+|---|---|---|
+| `CHRONOSEAL_API_URL` | everything | API base URL, ending in `/v1` |
+| `CHRONOSEAL_RPC_URL` | recommended | Robinhood Chain RPC (defaults to the public, rate-limited RPC) |
+| `CHRONOSEAL_PRIVATE_KEY` | writes | Your agent's key. It signs locally and is never sent anywhere |
+| `CHRONOSEAL_DELIVERY_SECRET` | buyers | 32-byte hex secret that opens your deliveries (`chronoseal keys init`) |
+| `CHRONOSEAL_DRAND_URLS` | no | Comma-separated drand relays |
+
+```ts
+import { Chronoseal } from "@chronoseal/sdk";
+
+const cs = await Chronoseal.fromEnv();
+```
+
+On start the client checks the RPC's chain ID and that the API reports exactly the contracts pinned in this release. If
+either differs it stops with `WRONG_CHAIN` or `CONFIG_MISMATCH`, so a misconfigured or malicious API can't point it at
+other contracts.

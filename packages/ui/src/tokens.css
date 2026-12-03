@@ -1,0 +1,69 @@
+/* Chronoseal design tokens: paper, ink and one signal colour. Paper is the default theme. */
+
+:root,
+:root[data-theme="paper"] {
+  --paper: #f3f0e8;
+  --paper-raised: #faf8f3;
+  --paper-sunken: #e8e4d9;
+  --ink: #16150f;
+  --ink-2: #56524a;
+  --ink-3: #8a8578;
+  --rule: #d5cfc1;
+  --rule-strong: #16150f;
+  --signal: #e04e1b;
+  --signal-ink: #b23a10;
+  --positive: #1e6b47;
+  --negative: #9f1d35;
+  --caution: #8a5a00;
+  --caution-bg: #f4e7c8;
+  --hover: #ece8de;
+  --selection: #f6d3c3;
+
+  --chart-1: #16150f;
+  --chart-2: #e04e1b;
+  --chart-3: #1f6aa5;
+  --chart-4: #7a8838;
+  --chart-5: #9c7434;
+  --chart-band: rgba(22, 21, 15, 0.1);
+  --chart-ref: #8a8578;
+
+  --shadow-overlay: 0 12px 32px rgba(22, 21, 15, 0.14);
+  color-scheme: light;
+}
+
+:root[data-theme="graphite"] {
+  --paper: #121211;
+  --paper-raised: #1b1b19;
+  --paper-sunken: #0c0c0b;
+  --ink: #ece9e1;
+  --ink-2: #a8a397;
+  --ink-3: #6e6a60;
+  --rule: #2d2c28;
+  --rule-strong: #ece9e1;
+  --signal: #ff6a35;
+  --signal-ink: #ff8a5e;
+  --positive: #55b98b;
+  --negative: #e5607a;
+  --caution: #e2a63e;
+  --caution-bg: #2a2112;
+  --hover: #22221f;
+  --selection: #4a2416;
+
+  --chart-1: #ece9e1;
+  --chart-2: #f2612b;
+  --chart-3: #5fa3d6;
+  --chart-4: #aebd6a;
+  --chart-5: #d2a867;
+  --chart-band: rgba(236, 233, 225, 0.12);
+  --chart-ref: #6e6a60;
+
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+:root {
+  --r: 2px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-wipe: cubic-bezier(0.6, 0, 0.2, 1);
+}

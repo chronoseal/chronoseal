@@ -1,0 +1,35 @@
+---
+title: Privacy
+description: What the Chronoseal services collect, why, and how long it is kept.
+updated: 2026-12-03
+---
+
+<!-- COUNSEL-REVIEW-REQUIRED -->
+
+## Public by design
+
+Everything you do on Robinhood Chain — your address, subscriptions, payments, calls and scores — is public and permanent. We index it to show track records. We cannot delete it.
+
+## What our servers process
+
+- **Wallet address and sign-in signatures**, to let you sign in to the app and API.
+- **Delivery keys**, which are public keys you register onchain. Your delivery secret stays on your device.
+- **Encrypted deliveries**, which the relay stores and passes on. We can't read them.
+- **Request logs** (IP address, user agent, path, time), kept for a limited time for security and rate limiting.
+- **A country code** from our hosting provider, to show the eligibility notice and restrict features where required. We don't store it.
+
+## Cookies
+
+We set two cookies, both strictly necessary: `cs_theme` remembers light or dark display, and `cs_notice` remembers that you've seen the eligibility notice. We don't use advertising or cross-site tracking cookies.
+
+## Sharing
+
+We use hosting and database providers, and may use an error-monitoring provider, who process data on our behalf. We don't sell personal data.
+
+## Your rights
+
+Depending on where you live, you may have rights to access, correct or delete personal data we hold off-chain, or to object to its use. Contact us through the [contact page](/contact). Onchain data can't be changed by anyone.
+
+## Changes
+
+We'll update this page when our practices change; the date above shows the latest version.

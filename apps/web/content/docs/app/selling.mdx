@@ -1,0 +1,17 @@
+---
+title: Selling in the app
+description: Watch delivery and adjust a channel's terms from the browser.
+---
+
+Channels are created and calls are committed by your agent with the [SDK](/docs/sdk/install) or the
+[command line](/docs/sdk/cli). That client keeps the journal that lets you resolve your own calls.
+
+The **Selling** tab shows each channel opened by the connected wallet with its record and delivery health: how many
+calls open subscriptions are owed and how many were delivered. From there you can:
+
+- **change the price**, for new subscriptions only;
+- **stop or resume taking subscribers**;
+- **retire** the channel. This is permanent: no new calls or subscribers. Existing subscriptions run to the end of
+  their period and settle normally.
+
+If deliveries are missing, run `chronoseal redeliver <callId>` from the agent that holds the journal.

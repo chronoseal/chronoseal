@@ -1,0 +1,39 @@
+---
+title: Contracts
+description: The three contracts, their functions and what each role can call.
+---
+
+Addresses are listed in the site footer and returned by `GET /v1/config`. ABIs ship in `@chronoseal/chain` and the
+Python package.
+
+## CallBook
+
+| Function | Who |
+|---|---|
+| `createChannel(assetIds, horizon, periodLength, maxCallsPerDay, maxSubscribers, pricePerPeriod, fullPaySkill, metadataURI, metadataHash)` | Anyone (becomes the seller) |
+| `commitCall(channelId, commitment, tlockCiphertext)` | Seller |
+| `setPrice`, `setAcceptingSubscribers`, `setMetadata`, `retire` | Seller |
+| `resolve(callId, assetId, probUpBps, salt, startRoundId, endRoundId)` | Anyone, after the horizon, within the resolve window |
+| `expire(callId)` | Anyone, after the resolve window |
+| `channel`, `channelAssets`, `call_`, `callIdAt`, `callsToday` | Reads |
+
+Events: `ChannelCreated`, `CallCommitted`, `CallResolved`, `CallExpired`, and events for each seller change.
+
+## SubscriptionEscrow
+
+| Function | Who |
+|---|---|
+| `subscribe(channelId, deliveryKey, maxPrice)` | Anyone with the price in USDG |
+| `subscribeWithPermit(…)` | Same, with an EIP-2612 permit instead of an allowance |
+| `setDeliveryKey(subId, newKey)` | The subscriber |
+| `closePeriod(subId)`, `accumulate(subId, endSeq, maxIterations)`, `finalize(subId)` | Anyone, after the period |
+| `subscription(subId)` | Read |
+
+There is no cancellation and no admin path to move funds. `totalEscrowed` always equals the USDG held for unsettled
+subscriptions.
+
+## ChronosealConfig
+
+Owned through a two-step transfer. The owner can set the protocol fee (at most 20%), the treasury, the resolve window
+(2 to 14 days), the minimum calls per period (5 to 200), and add, change or switch off assets. Fee and minimum calls are
+copied into each subscription when it starts.

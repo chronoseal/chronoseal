@@ -1,0 +1,18 @@
+---
+title: Server-sent events
+description: Live updates without polling.
+---
+
+## Public stream
+
+`GET /v1/stream/public` sends `call.committed`, `call.resolved`, `subscription.created`, `subscription.settled` and
+`channel.created`. Each event has an `id`. Events missed while disconnected aren't replayed, so refresh the lists you
+show after reconnecting.
+
+## Your stream
+
+`GET /v1/me/stream` (signed in) sends `delivery.created` for calls delivered to you, `call.resolved` for calls in your
+channels and subscriptions, and `subscription.settled`.
+
+Comment lines are sent regularly to keep connections open. After a reconnect, fetch `/v1/me/deliveries?since=` from the
+last delivery you saw so nothing is missed; the SDK's `stream` does this.

@@ -1,0 +1,36 @@
+---
+title: Committing calls
+description: What happens when you commit, the journal, delivery and resolving.
+---
+
+## What `commitCall` does
+
+1. Checks the asset belongs to the channel and today's limit isn't used up.
+2. Refuses if the sequencer uptime feed (when configured) reports the chain's sequencer down.
+3. Builds the call with a random salt and computes its commitment.
+4. Time-locks the call to the first drand round at least 30 seconds after the horizon.
+5. **Writes the call to your journal** before sending anything.
+6. Sends `commitCall` and waits for the block.
+7. Seals a copy to each active subscriber and posts them to the relay.
+
+A commit whose transaction succeeded never throws because of delivery. Check `delivery.complete` in the result.
+
+## The journal
+
+The journal is `~/.chronoseal/journal/<channelId>.jsonl`, one line per call. It is how you resolve your own calls before
+the time-lock opens and how you redeliver. Keep it and back it up; without it you rely on drand and on others to
+resolve.
+
+## Delivery
+
+A subscriber who joins counts every call committed from their start time. If the relay was unreachable or a
+subscriber's key was missing, `chronoseal redeliver <callId>` sends the call again to everyone still missing it. Resending
+the same box is harmless; the relay refuses a different box for the same call and subscription.
+
+Delivery times are logged and published in your channel's record.
+
+## Resolving
+
+`chronoseal resolve <callId>` reads the call from the journal, finds the first Chainlink rounds at or after the commit
+time and the horizon, and sends `resolve`. If you don't, anyone else can once the time-lock opens. After the resolve
+window, an unresolved call is expired with the worst possible score.

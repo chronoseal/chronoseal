@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { and, asc, desc, eq, inArray, lt, sql, type SQL } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { assets, calls, channels } from "@chronoseal/db";
+import { assets, calls, channels, feeds as feedTable } from "@chronoseal/db";
 import { limit as rateLimit } from "../app.js";
 import { decodeCursor, encodeCursor, page } from "../lib/cursor.js";
 import { ApiError, notFound } from "../lib/errors.js";
@@ -9,7 +9,7 @@ import { formatCall } from "../lib/format.js";
 import { expandChannels } from "../lib/queries.js";
 import { BoolParam, CallStatus, Cursor, HorizonParam, IsoDate, Limit, PeriodParam, Uint, UintParam, Verdict, many } from "../lib/schemas.js";
 
-const SORTS = ["skill", "calls", "newest", "price", "subscribers"] as const;
+const SORTS = ["skill", "calls", "newest", "price", "subscribers", "revenue"] as const;
 const VERDICT_RANK = sql`case coalesce(r.verdict, 'INSUFFICIENT') when 'SKILL' then 3 when 'NO_EVIDENCE_OF_SKILL' then 2 when 'INSUFFICIENT' then 1 else 0 end`;
 const ORDER: Record<(typeof SORTS)[number], SQL> = {
   skill: sql`${VERDICT_RANK} desc, r.score_ci_low desc nulls last, c.channel_id desc`,
@@ -17,6 +17,7 @@ const ORDER: Record<(typeof SORTS)[number], SQL> = {
   newest: sql`c.channel_id desc`,
   price: sql`c.price asc, c.channel_id asc`,
   subscribers: sql`c.active_subscribers desc, c.channel_id desc`,
+  revenue: sql`coalesce(r.seller_revenue, 0) desc, c.channel_id desc`,
 };
 
 const AssetFilter = z.string().min(1).max(66);
@@ -118,14 +119,15 @@ export const channelRoutes: FastifyPluginAsyncZod = async (app) => {
       if (q.to) conds.push(sql`${calls.committedAt} < ${q.to}`);
       if (cur) conds.push(lt(calls.seq, BigInt(cur[0]!)));
       const rows = await db
-        .select({ call: calls, symbol: assets.symbol })
+        .select({ call: calls, symbol: assets.symbol, priceDecimals: feedTable.decimals })
         .from(calls)
         .leftJoin(assets, eq(assets.assetId, calls.assetId))
+        .leftJoin(feedTable, eq(feedTable.address, assets.feedAddress))
         .where(and(...conds))
         .orderBy(desc(calls.seq))
         .limit(q.limit + 1);
       const p = page(rows, q.limit, (r) => [r.call.seq.toString()]);
-      return { data: p.data.map((r) => formatCall(r.call, { horizonS: c.horizonS, symbol: r.symbol })), nextCursor: p.nextCursor };
+      return { data: p.data.map((r) => formatCall(r.call, { horizonS: c.horizonS, symbol: r.symbol, priceDecimals: r.priceDecimals })), nextCursor: p.nextCursor };
     },
   );
 

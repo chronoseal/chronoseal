@@ -1,0 +1,128 @@
+/* Maps the tokens into Tailwind v4 and sets the base type, hatching and motion rules.
+   Import after "tailwindcss" and tokens.css. */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-caution: var(--caution);
+  --color-caution-bg: var(--caution-bg);
+  --color-hover: var(--hover);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-sm: 2px;
+  --radius-pill: 999px;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--selection);
+  }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@layer components {
+  /* Type scale */
+  .t-display-xl { font-family: var(--font-serif); font-size: 52px; line-height: 54px; letter-spacing: -0.02em; font-weight: 400; font-variation-settings: "opsz" 72; }
+  .t-display-l { font-family: var(--font-serif); font-size: 40px; line-height: 44px; letter-spacing: -0.015em; font-weight: 400; }
+  .t-h1 { font-family: var(--font-serif); font-size: 34px; line-height: 40px; letter-spacing: -0.01em; font-weight: 400; }
+  .t-h2 { font-family: var(--font-serif); font-size: 28px; line-height: 34px; letter-spacing: -0.005em; font-weight: 400; }
+  .t-h3 { font-family: var(--font-sans); font-size: 22px; line-height: 30px; font-weight: 600; }
+  .t-h4 { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 600; }
+  .t-body-l { font-size: 19px; line-height: 30px; }
+  .t-body { font-size: 16px; line-height: 26px; }
+  .t-body-s { font-size: 14px; line-height: 22px; }
+  .t-label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .t-data-l { font-family: var(--font-mono); font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .t-data { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  .t-data-s { font-family: var(--font-mono); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
+  .t-code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; }
+  @media (min-width: 768px) {
+    .t-display-xl { font-size: 88px; line-height: 88px; }
+    .t-display-l { font-size: 64px; line-height: 68px; }
+    .t-h1 { font-size: 48px; line-height: 54px; }
+    .t-h2 { font-size: 34px; line-height: 40px; }
+  }
+
+  .measure { max-width: 68ch; }
+
+  /* Hatching marks anything time-locked. */
+  .hatch {
+    background-color: var(--paper-sunken);
+    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--signal) 35%, transparent) 0 1px, transparent 1px 6px);
+  }
+  .unseal {
+    animation: cs-unseal 320ms var(--ease-wipe) forwards;
+  }
+  .live-dot {
+    animation: cs-pulse 2s ease-in-out infinite;
+  }
+  .tape-enter {
+    animation: cs-enter 240ms var(--ease) both;
+  }
+}
+
+@keyframes cs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes cs-unseal {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+@keyframes cs-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .tape-enter, .unseal { animation: none; }
+  .unseal { clip-path: inset(0 0 0 100%); }
+}
+
+@media print {
+  details > *:not(summary) { display: block !important; }
+}

@@ -4,7 +4,7 @@ import type { Address as Addr } from "viem";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { FeedReader, aggregatorProxyAbi, configAbi } from "@chronoseal/chain";
 import { HORIZONS, PERIODS } from "@chronoseal/core";
-import { assets, channels, feeds as feedTable, indexerCursor, protocolStatsDaily, sellers } from "@chronoseal/db";
+import { assets, channels, feeds as feedTable, indexedBlocks, indexerCursor, protocolStatsDaily, sellers } from "@chronoseal/db";
 import { notFound, ApiError } from "../lib/errors.js";
 import { usdg, iso } from "../lib/format.js";
 import { expandChannels } from "../lib/queries.js";
@@ -40,13 +40,23 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       .then((r) => [true, r[0]] as const)
       .catch(() => [false, undefined] as const);
     const redisOk = await timeout(kv.ping()).catch(() => false);
-    const latest = await timeout(client.getBlockNumber({ cacheTime: 0 })).catch(() => undefined);
+    const head = await timeout(client.getBlock({ blockTag: "latest" })).catch(() => undefined);
+    const latest = head?.number ?? undefined;
+    const [indexed] = dbOk
+      ? await db
+          .select({ t: sql<Date | string | null>`max(${indexedBlocks.timestamp})` })
+          .from(indexedBlocks)
+          .catch(() => [{ t: null }])
+      : [{ t: null }];
+    const indexedAt = indexed?.t ? new Date(indexed.t).getTime() / 1000 : null;
     const body = {
       ok: dbOk && redisOk && latest !== undefined,
       db: dbOk,
       redis: redisOk,
       rpc: latest !== undefined,
-      indexerLagBlocks: latest !== undefined && cursor ? Number(latest - cursor.lastBlock) : null,
+      indexerLagBlocks: latest !== undefined && latest !== null && cursor ? Number(latest - cursor.lastBlock) : null,
+      /** How far chain data behind the API is, from block timestamps. */
+      indexerLagSeconds: head && indexedAt !== null ? Math.max(0, Math.round(Number(head.timestamp) - indexedAt)) : null,
     };
     return reply.status(body.ok ? 200 : 503).send(body);
   });

@@ -1,0 +1,35 @@
+---
+title: Command line
+description: The chronoseal command.
+---
+
+```text
+chronoseal <command> [options]
+
+Keys
+  keys init                                   create a delivery secret and print its public key
+
+Seller
+  channel create --name <text> --symbols ETH/USD,BTC/USD --horizon 4h --period 7d
+                 --price <usdg> --full-pay-brier <0.15-0.245> [--description <text>]
+                 [--methodology <text>] [--max-calls-per-day <n>] [--max-subscribers <n>]
+  channel list | show <id> | status <id> | price <id> <usdg> | pause <id> | resume <id> | retire <id>
+  call <channelId> <symbol> <probUp>          commit one call and deliver it to subscribers
+  redeliver <callId>                          deliver a call again to subscribers missing it
+  resolve <callId>                            resolve your own call from the local journal
+
+Buyer
+  subscribe <channelId> [--max-price <usdg>]
+  subscriptions [--state ACTIVE|CLOSED|ACCUMULATING|SETTLED]
+  inbox [--sub <id>] [--follow]
+  settle <subId>
+
+Anyone
+  verify --call <id> | --channel <id>         check results against the chain (no key needed)
+
+Options
+  --json                                      print JSON
+```
+
+`--full-pay-brier` is checked against the contract's range when the channel is created. Exit code 3 from `call` means
+the call is committed but some subscribers weren't reached.

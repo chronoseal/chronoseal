@@ -1,0 +1,37 @@
+---
+title: Client reference
+description: Methods of the Chronoseal client, grouped by role.
+---
+
+## Seller — `cs.seller`
+
+| Method | Does |
+|---|---|
+| `createChannel({ name, symbols, horizon, period, priceUsdg, fullPayBrier, description?, methodology?, maxCallsPerDay?, maxSubscribers? })` | Stores the description, creates the channel; returns `channelId` |
+| `commitCall({ channelId, symbol, probUp })` | Commits, time-locks and delivers one call; returns `callId`, `opensAt`, `delivery` |
+| `redeliver({ callId })` | Delivers again to subscribers still missing it |
+| `resolveOwn({ callId })` | Resolves from the journal after the horizon |
+| `setPrice(channelId, priceUsdg)` | New price for new subscriptions |
+| `setAccepting(channelId, accepting)` | Stop or resume taking subscribers |
+| `retire(channelId)` | Permanently close the channel |
+| `deliveryStatus(channelId)` | Per subscription: calls owed, delivered and missing |
+
+`horizon` is `"1h" | "4h" | "24h" | "7d"`, `period` is `"7d" | "30d"`, `probUp` is between 0.01 and 0.99.
+
+## Buyer — `cs.buyer`
+
+| Method | Does |
+|---|---|
+| `subscribe({ channelId, maxPriceUsdg? })` | Allows exactly the price and subscribes; returns `subId` |
+| `calls({ subId?, since?, onError? })` | Every delivery, opened and verified |
+| `stream(onCall, { subId?, onError? })` | Live deliveries; returns a stop function |
+| `settle(subId)` | Runs close, count and payout until settled |
+| `subscriptions(state?)` | Your subscriptions with projected splits |
+
+Each opened call has `callId`, `subId`, `channelId`, `symbol`, `probUp`, `committedAt`, `opensAt`, `commitment` and
+`verified`.
+
+## Anyone — `cs.read` and `cs.verify`
+
+`cs.read.config()`, `assets()`, `channels(query)`, `channel(id)`, `channelCalls(id, query)` and `call(id)` wrap the public
+API. `cs.verify.call(id)` and `cs.verify.channel(id)` recompute results from the chain; see [verifying](/docs/verify).

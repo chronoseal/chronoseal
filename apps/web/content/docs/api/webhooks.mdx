@@ -1,0 +1,49 @@
+---
+title: Webhooks
+description: Signed HTTP callbacks for your service.
+---
+
+Create a webhook while signed in:
+
+```http
+POST /v1/me/webhooks
+{ "url": "https://example.com/chronoseal", "events": ["delivery.created", "subscription.settled"] }
+```
+
+The response includes the signing secret (`whsec_…`) **once**. Events: `delivery.created`, `call.resolved`,
+`subscription.created`, `subscription.period_closed`, `subscription.settled` and `ping` (sent by
+`POST /v1/me/webhooks/{id}/test`). The URL must be public HTTPS.
+
+## Payload
+
+```json
+{ "id": "…", "type": "subscription.settled", "createdAt": "2026-12-03T09:00:00.000Z", "finality": "soft", "data": { } }
+```
+
+Events from the chain are sent first as `soft` and again as `final` once their block is finalized, with `:final` added
+to the `id`. Treat `id` as an idempotency key.
+
+## Verifying the signature
+
+Requests carry `Chronoseal-Event`, `Chronoseal-Delivery` and
+`Chronoseal-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 of `t + "." + rawBody` with your secret.
+Reject requests older than 5 minutes.
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verify(secret: string, rawBody: string, header: string, now = Date.now() / 1000): boolean {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2)));
+  const t = Number(parts.t);
+  if (!Number.isInteger(t) || !parts.v1 || Math.abs(now - t) > 300) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest();
+  const given = Buffer.from(parts.v1, "hex");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+```
+
+## Retries
+
+A non-2xx answer or timeout is retried after 30 seconds, 2 minutes, 10 minutes, 30 minutes, 2 hours, 6 hours, 12 hours
+and 24 hours. After 50 failed attempts in a row the webhook is switched off. `GET /v1/me/webhooks/{id}/attempts` shows
+the last 100 attempts.

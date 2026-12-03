@@ -1,0 +1,23 @@
+---
+title: Errors
+description: Every failure is a ChronosealError with a code.
+---
+
+| Code | Meaning |
+|---|---|
+| `WRONG_CHAIN` | The RPC isn't Robinhood Chain |
+| `CONFIG_MISMATCH` | The API reports contracts other than the ones pinned in this release |
+| `INSUFFICIENT_USDG` | Not enough USDG for the subscription |
+| `INSUFFICIENT_GAS` | Not enough ETH for gas |
+| `CONTRACT_REVERT` | The contract refused; `details.customError` names the reason |
+| `API_ERROR` | The API refused; `details.apiCode` has its code |
+| `DECRYPT_FAILED` | A delivery doesn't open with your delivery secret |
+| `COMMITMENT_MISMATCH` | An opened call doesn't match its onchain fingerprint |
+| `DRAND_UNAVAILABLE` | No drand relay answered |
+| `INVALID_INPUT` | An argument is out of range or malformed |
+| `MISSING_KEY` | A write needs `CHRONOSEAL_PRIVATE_KEY`, or reading needs `CHRONOSEAL_DELIVERY_SECRET` |
+| `NOT_FOUND` | No such channel, call or subscription |
+| `SEQUENCER_DOWN` | The sequencer uptime feed reports the chain's sequencer down |
+
+Common contract reasons: `PriceAboveMax`, `ChannelFull`, `NotAccepting`, `DailyCallLimit`, `TooEarly`, `CallNotFinal`,
+`AlreadySettled`.

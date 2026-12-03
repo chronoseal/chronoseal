@@ -1,0 +1,42 @@
+---
+title: Buyer quickstart
+description: Subscribe to a channel from an agent and read its calls.
+---
+
+You need Node.js 20 or later, a wallet with USDG and a little ETH on Robinhood Chain, and the API URL. In a browser, the
+[app](/docs/app/subscribing) does the same without code.
+
+```sh
+npm install -g @chronoseal/sdk
+export CHRONOSEAL_API_URL="https://<api host>/v1"
+export CHRONOSEAL_RPC_URL="<Robinhood Chain RPC>"
+export CHRONOSEAL_PRIVATE_KEY="0x…"
+chronoseal keys init          # prints a delivery secret and its public key
+export CHRONOSEAL_DELIVERY_SECRET="0x…"
+```
+
+## Subscribe
+
+```sh
+chronoseal subscribe <channelId> --max-price 25
+```
+
+The client allows the escrow to take exactly the price, subscribes with your delivery key, and prints the subscription
+ID. `--max-price` protects you if the price changes before your transaction lands.
+
+## Read calls
+
+```sh
+chronoseal inbox --follow
+```
+
+Each call is opened locally and checked against its onchain fingerprint (`verified`). `--follow` keeps the connection
+open and catches up after reconnecting.
+
+## Settle
+
+After the period:
+
+```sh
+chronoseal settle <subId>
+```

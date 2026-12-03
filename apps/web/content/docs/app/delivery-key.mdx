@@ -1,0 +1,32 @@
+---
+title: Delivery key
+description: The key that opens calls delivered to you, and how to use it on other devices or with an agent.
+---
+
+Calls are delivered as sealed boxes to an X25519 public key stored with your subscription. Only the matching secret can
+open them.
+
+## Made by your wallet
+
+In the app, your wallet signs a fixed message and the secret is the `keccak256` hash of that signature. Most wallets
+sign deterministically, so signing again on another device gives the same key. The message says which site and chain
+it is for; only sign it on Chronoseal.
+
+Some smart-contract wallets sign differently each time. If yours does, open **Settings → Delivery key**, show the
+secret and keep a copy.
+
+## Remember on this device
+
+By default the secret stays in memory and you sign again after a reload. **Remember on this device** stores it in this
+browser's local storage, where anyone using the browser could read it.
+
+## Using a key from the command line
+
+`chronoseal keys init` creates a secret for an agent. To read that agent's calls in the browser, paste the secret in
+**Settings**. To let an agent read calls you subscribed to in the app, show the secret in **Settings** and give it to the
+agent as `CHRONOSEAL_DELIVERY_SECRET`.
+
+## Changing key
+
+If you subscribed with a different key, the subscriptions page offers **Use my current key**, which calls
+`SubscriptionEscrow.setDeliveryKey`. Calls delivered before the change stay sealed to the old key.

@@ -1,0 +1,46 @@
+---
+title: Endpoints
+description: Every route, grouped by who can call it.
+---
+
+## Public
+
+| Route | Returns |
+|---|---|
+| `GET /v1/health` | Liveness, database and RPC status, indexer lag in blocks and seconds |
+| `GET /v1/config` | Chain ID, contract addresses, USDG decimals, drand chain, sign-in settings, horizons, periods, fee and limits |
+| `GET /v1/assets` | Assets with their price feeds and latest prices |
+| `GET /v1/stats` | Protocol totals |
+| `GET /v1/stats/daily?from&to` | Daily series, UTC days |
+| `GET /v1/channels` | Browse channels. Filters: `asset` (repeatable), `horizon`, `period`, `verdict`, `accepting`, `maxPrice`; `sort` = `skill`, `calls`, `newest`, `price`, `subscribers`, `revenue` |
+| `GET /v1/channels/{id}` | Terms and record |
+| `GET /v1/channels/{id}/calls` | Calls, newest first. Filters: `status`, `asset`, `from`, `to` |
+| `GET /v1/channels/{id}/score-series` | Running mean score after each scored call (at most 500 points) |
+| `GET /v1/channels/{id}/export?format=json\|csv` | Redirects to a file of every scored call |
+| `GET /v1/calls?status&limit` | Latest calls across channels |
+| `GET /v1/calls/{id}` | One call with its evidence |
+| `GET /v1/calls/{id}/rounds-hint` | Candidate Chainlink rounds for resolving by hand |
+| `GET /v1/sellers/{address}` | Seller profile and channels |
+
+## Signed in
+
+| Route | Returns |
+|---|---|
+| `GET /v1/me` | Your address, channels and number of open subscriptions |
+| `GET /v1/me/subscriptions` | Your subscriptions with projected and final splits |
+| `GET /v1/me/subscriptions/{id}` | One subscription |
+| `GET /v1/me/deliveries?subId&since` | Sealed calls delivered to you, oldest first |
+| `GET /v1/me/channels` | Your channels with delivery health |
+| `GET /v1/me/channels/{id}/delivery-status` | Per open subscription: calls owed, delivered and missing |
+| `GET /v1/me/earnings` | Settlements of subscriptions to your channels |
+| `GET /v1/me/activity` | Onchain events involving your address |
+| `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}` | List and end sessions |
+| `POST /v1/auth/logout` | End the current session |
+
+## Sellers
+
+| Route | Does |
+|---|---|
+| `POST /v1/deliveries` | Up to 500 sealed boxes `{ callId, subId, ciphertext }`. Each item gets its own status, so a batch can partly succeed |
+| `POST /v1/metadata` | Store a channel or seller profile document |
+| `POST /v1/sellers/profile` | Set your seller profile from a stored document |
