@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { indexedBlocks } from "@chronoseal/db";
 import { BTC, ETH, FEED_BTC, FEED_ETH, T0, makeApi, nextIp, roundsEvery, seed, wallet, type Seed, type TestApi } from "./helpers.js";
 import { csvCell, scoreSeries } from "../src/routes/channels.js";
 
@@ -63,7 +64,9 @@ describe("health and config", () => {
   it("reports dependencies and indexer lag", async () => {
     const r = await get("/v1/health", nextIp());
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ ok: true, db: true, redis: true, rpc: true, indexerLagBlocks: 10 });
+    expect(r.json()).toMatchObject({ ok: true, db: true, redis: true, rpc: true, indexerLagBlocks: 10, indexerLagSeconds: null });
+    await t.db.insert(indexedBlocks).values({ blockNumber: 990n, blockHash: "0x01", parentHash: "0x00", timestamp: new Date("2026-11-20T11:58:30Z") });
+    expect((await get("/v1/health", nextIp())).json().indexerLagSeconds).toBe(90);
     t.kv.down = true;
     try {
       const down = await get("/v1/health", nextIp());
@@ -124,6 +127,7 @@ describe("channels", () => {
     expect(await ids("")).toEqual(["1", "2"]);
     expect(await ids("?sort=price")).toEqual(["1", "2"]);
     expect(await ids("?sort=newest")).toEqual(["2", "1"]);
+    expect(await ids("?sort=revenue")).toEqual(["1", "2"]);
     expect(await ids("?asset=AAPL")).toEqual(["2"]);
     expect(await ids("?asset=eth%2Fusd&asset=AAPL")).toEqual(["1", "2"]);
     expect(await ids(`?asset=${BTC}`)).toEqual(["1"]);
@@ -205,6 +209,7 @@ describe("calls", () => {
   it("lists the latest calls across channels and shows one call", async () => {
     const r = (await get("/v1/calls?limit=3")).json();
     expect(r.data.map((c: { callId: string }) => c.callId)).toEqual(["139", "138", "137"]);
+    expect(r.data[0].channel).toEqual({ name: "ETH & BTC 1h", horizonSeconds: 3600 });
     expect((await get("/v1/calls?limit=51")).statusCode).toBe(400);
     expect((await get("/v1/calls?status=VOID")).json().data.map((c: { callId: string }) => c.callId)).toEqual(["137"]);
     const one = (await get("/v1/calls/100")).json();

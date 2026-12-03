@@ -9,7 +9,7 @@ import { formatCall } from "../lib/format.js";
 import { expandChannels } from "../lib/queries.js";
 import { BoolParam, CallStatus, Cursor, HorizonParam, IsoDate, Limit, PeriodParam, Uint, UintParam, Verdict, many } from "../lib/schemas.js";
 
-const SORTS = ["skill", "calls", "newest", "price", "subscribers"] as const;
+const SORTS = ["skill", "calls", "newest", "price", "subscribers", "revenue"] as const;
 const VERDICT_RANK = sql`case coalesce(r.verdict, 'INSUFFICIENT') when 'SKILL' then 3 when 'NO_EVIDENCE_OF_SKILL' then 2 when 'INSUFFICIENT' then 1 else 0 end`;
 const ORDER: Record<(typeof SORTS)[number], SQL> = {
   skill: sql`${VERDICT_RANK} desc, r.score_ci_low desc nulls last, c.channel_id desc`,
@@ -17,6 +17,7 @@ const ORDER: Record<(typeof SORTS)[number], SQL> = {
   newest: sql`c.channel_id desc`,
   price: sql`c.price asc, c.channel_id asc`,
   subscribers: sql`c.active_subscribers desc, c.channel_id desc`,
+  revenue: sql`coalesce(r.seller_revenue, 0) desc, c.channel_id desc`,
 };
 
 const AssetFilter = z.string().min(1).max(66);

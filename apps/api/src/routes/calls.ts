@@ -23,14 +23,19 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req) => {
       const rows = await db
-        .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol })
+        .select({ call: calls, horizonS: channels.horizonS, symbol: assets.symbol, metadata: channels.metadata, metadataStatus: channels.metadataStatus })
         .from(calls)
         .innerJoin(channels, eq(channels.channelId, calls.channelId))
         .leftJoin(assets, eq(assets.assetId, calls.assetId))
         .where(req.query.status ? eq(calls.status, req.query.status) : undefined)
         .orderBy(desc(calls.committedAt), desc(calls.callId))
         .limit(req.query.limit);
-      return { data: rows.map((r) => formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol })) };
+      return {
+        data: rows.map((r) => ({
+          ...formatCall(r.call, { horizonS: r.horizonS, symbol: r.symbol }),
+          channel: { name: channelName(r.metadata, r.metadataStatus), horizonSeconds: r.horizonS },
+        })),
+      };
     },
   );
 
@@ -96,3 +101,9 @@ export const callRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 };
 
+/** The channel's name, only when its metadata matched the onchain hash. */
+function channelName(metadata: unknown, status: string): string | null {
+  if (status !== "ok" || !metadata || typeof metadata !== "object") return null;
+  const name = (metadata as Record<string, unknown>).name;
+  return typeof name === "string" ? name : null;
+}

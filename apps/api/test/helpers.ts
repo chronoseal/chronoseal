@@ -75,6 +75,10 @@ export function stubClient(state: { block: bigint; feeds: Record<string, FakeRou
       fail();
       return state.block;
     },
+    async getBlock() {
+      fail();
+      return { number: state.block, timestamp: BigInt(Math.floor(Date.parse("2026-11-20T12:00:00Z") / 1000)) };
+    },
     async readContract({ address, functionName, args }: { address: string; functionName: string; args?: unknown[] }) {
       fail();
       const rounds = state.feeds[address.toLowerCase()] ?? [];
