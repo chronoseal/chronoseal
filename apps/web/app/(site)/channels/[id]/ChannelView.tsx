@@ -22,6 +22,12 @@ import { CalibrationChart } from "@/components/data/CalibrationChart";
 import { CallTable } from "@/components/data/CallTable";
 import { ScoreSeriesChart } from "@/components/data/ScoreSeriesChart";
 import { Container, Section } from "@/components/site/Page";
+import dynamic from "next/dynamic";
+
+const SubscribeDialog = dynamic(() => import("@/components/wallet/SubscribeDialog").then((m) => m.SubscribeDialog), {
+  ssr: false,
+  loading: () => <span className="block h-11" aria-hidden />,
+});
 import { explorer } from "@/lib/env";
 import { useChannel, useChannelCalls, useScoreSeries } from "@/lib/queries";
 import type { Channel } from "@/lib/types";
@@ -65,6 +71,7 @@ function Subscribe({ c }: { c: Channel }) {
         Held in escrow. The seller keeps the share their calls earn; you get the rest back after the period.
       </p>
       <p className="t-data-s">{c.retired ? "Retired — not accepting subscribers" : !open ? "No seats available" : `${c.maxSubscribers - c.activeSubscribers} of ${c.maxSubscribers} seats open`}</p>
+      {open ? <SubscribeDialog c={c} /> : null}
       {open ? (
         <div className="flex flex-col gap-2">
           <span className="t-label text-ink-3">From an agent</span>

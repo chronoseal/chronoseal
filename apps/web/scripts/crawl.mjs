@@ -25,6 +25,10 @@ const ROUTES = [
   "/channels/1",
   "/calls/1",
   "/sellers/0x00000000000000000000000000000000000000aa",
+  "/app",
+  "/app/inbox",
+  "/app/selling",
+  "/app/settings",
   "/og?title=Scoring",
 ];
 const MISSING = ["/legal/nope", "/does-not-exist", "/channels/abc", "/calls/-1", "/sellers/0x123"];
