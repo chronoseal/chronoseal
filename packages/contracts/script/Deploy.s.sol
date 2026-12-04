@@ -112,6 +112,7 @@ contract Deploy is Script {
         vm.serializeBytes32(o, "configCodehash", d.config.codehash);
         vm.serializeBytes32(o, "callBookCodehash", d.callBook.codehash);
         string memory out = vm.serializeBytes32(o, "escrowCodehash", d.escrow.codehash);
+        vm.createDir("../../deployments", true);
         vm.writeJson(out, "../../deployments/4663.json");
     }
 }

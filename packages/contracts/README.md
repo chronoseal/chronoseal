@@ -58,19 +58,27 @@ filled in and the timelock delay is 48 hours. See `config/README.md` for the ass
 
    ```sh
    set -a; source ../../.env; set +a
-   forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" --ledger
+   forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" --ledger --sender "$DEPLOYER_ADDRESS"
    ```
+
+   `DEPLOYER_ADDRESS` is the Ledger account that pays the fees. A simulation also writes
+   `deployments/4663.json`; the real run in the next step overwrites it.
 
 5. Deploy, confirming each transaction on the Ledger:
 
    ```sh
-   GIT_COMMIT=$(git rev-parse HEAD) forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" --ledger --broadcast
+   GIT_COMMIT=$(git rev-parse HEAD) forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" \
+     --ledger --sender "$DEPLOYER_ADDRESS" --slow --broadcast \
+     --verify --verifier blockscout --verifier-url "$BLOCKSCOUT_API_URL"
    ```
+
+   `--slow` sends each transaction only after the one before it has confirmed. `--verify` publishes the
+   source of every deployed contract on the explorer.
 
    The script writes `deployments/4663.json` at the repository root: the four contract addresses, the
    deployment block, the commit and each contract's code hash.
 
-6. Verify the source on the explorer:
+6. Check every contract shows its source on the explorer. If one does not, verify it by hand:
 
    ```sh
    forge verify-contract <address> <Contract> --chain-id 4663 --verifier blockscout --verifier-url "$BLOCKSCOUT_API_URL"
