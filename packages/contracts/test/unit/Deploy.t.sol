@@ -57,14 +57,28 @@ contract DeployTest is Test {
         script.deploy(Deploy.Params(address(usdg), safe, treasury, 1 hours), a, address(this));
     }
 
-    function test_committedAssetListIsEmptyUntilVerified() public view {
+    function test_committedAssetListIsWellFormed() public view {
         Deploy.AssetEntry[] memory a = script.loadAssets(vm.readFile("config/assets.4663.json"));
-        assertEq(a.length, 0);
+        assertGt(a.length, 0);
+        for (uint256 i; i < a.length; ++i) {
+            assertTrue(a[i].feed != address(0), a[i].symbol);
+            assertGt(bytes(a[i].symbol).length, 0);
+            if (a[i].class_ == AssetClass.STOCK) {
+                assertTrue(a[i].token != address(0), a[i].symbol);
+                assertEq(a[i].maxStartLag, 345_600, a[i].symbol);
+            } else {
+                assertEq(a[i].maxStartLag, 172_800, a[i].symbol);
+            }
+            for (uint256 j; j < i; ++j) {
+                assertTrue(keccak256(bytes(a[i].symbol)) != keccak256(bytes(a[j].symbol)), a[i].symbol);
+                assertTrue(a[i].feed != a[j].feed, a[i].symbol);
+            }
+        }
     }
 
     function test_loadAssetsParsesEntries() public view {
         string memory json =
-            '{"assets":[{"symbol":"NVDA","feed":"0x0000000000000000000000000000000000000001","token":"0x0000000000000000000000000000000000000002","class":"STOCK","maxStartLag":345600}]}';
+            '{"assets":[{"symbol":"NVDA","feed":"0x0000000000000000000000000000000000000001","contract":"0x0000000000000000000000000000000000000002","class":"STOCK","maxStartLag":345600}]}';
         Deploy.AssetEntry[] memory a = script.loadAssets(json);
         assertEq(a.length, 1);
         assertEq(a[0].symbol, "NVDA");

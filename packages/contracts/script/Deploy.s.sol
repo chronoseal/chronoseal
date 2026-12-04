@@ -91,7 +91,7 @@ contract Deploy is Script {
             list[i] = AssetEntry({
                 symbol: vm.parseJsonString(json, string.concat(k, "symbol")),
                 feed: vm.parseJsonAddress(json, string.concat(k, "feed")),
-                token: vm.parseJsonAddress(json, string.concat(k, "token")),
+                token: vm.parseJsonAddress(json, string.concat(k, "contract")),
                 class_: h == keccak256("CRYPTO") ? AssetClass.CRYPTO : AssetClass.STOCK,
                 maxStartLag: uint32(vm.parseJsonUint(json, string.concat(k, "maxStartLag")))
             });
