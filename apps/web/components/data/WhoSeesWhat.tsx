@@ -61,7 +61,7 @@ export function WhoSeesWhat() {
           <tr>
             <th scope="col" className="w-40" />
             {MOMENTS.map((mo, i) => (
-              <th key={mo.name} scope="col" className={cn("border-b border-rule-strong px-3 py-2 text-left t-label", i === m ? "text-signal-ink" : "text-ink-2")}>
+              <th key={mo.name} scope="col" className={cn("border-b border-rule px-3 py-2 text-left t-label", i === m ? "text-signal-ink" : "text-ink-2")}>
                 {i + 1} {mo.name}
               </th>
             ))}

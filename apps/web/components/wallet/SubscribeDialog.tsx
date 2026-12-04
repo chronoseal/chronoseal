@@ -44,7 +44,7 @@ function KeyStep() {
         <div className="flex gap-2">
           <input
             aria-label="Delivery secret (64 hex characters)"
-            className="h-11 flex-1 rounded-sm border border-rule bg-paper-raised px-3 t-data-s"
+            className="h-10 flex-1 rounded-md border border-rule-strong bg-paper-raised px-3 t-data-s"
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
             placeholder="0x…"

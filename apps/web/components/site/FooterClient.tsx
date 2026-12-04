@@ -13,12 +13,12 @@ export function ContractAddresses() {
     ["ChronosealConfig", data.contracts.config],
   ] as const;
   return (
-    <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-3">
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
       {rows.map(([name, addr]) => (
         <div key={name}>
-          <dt className="t-label text-ink-3">{name}</dt>
+          <dt className="text-[12.5px] text-night-ink-2">{name}</dt>
           <dd>
-            <Hash value={addr} href={explorer.address(addr)} label={`${name} address`} />
+            <Hash value={addr} href={explorer.address(addr)} label={`${name} address`} className="text-night-ink [&_button]:text-night-ink-2 [&_a]:text-night-ink-2" />
           </dd>
         </div>
       ))}

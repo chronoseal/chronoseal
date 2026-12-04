@@ -12,23 +12,40 @@
   --color-rule-strong: var(--rule-strong);
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
+  --color-signal-soft: var(--signal-soft);
+  --color-on-signal: var(--on-signal);
+  --color-dawn: var(--dawn);
+  --color-dawn-soft: var(--dawn-soft);
   --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
   --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
   --color-caution: var(--caution);
   --color-caution-bg: var(--caution-bg);
   --color-hover: var(--hover);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-ink-2: var(--night-ink-2);
+  --color-night-rule: var(--night-rule);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --font-serif: var(--font-newsreader), "Newsreader", Georgia, serif;
-  --font-sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: var(--font-geist), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --radius-sm: 2px;
-  --radius-pill: 999px;
+  --radius-sm: var(--r-sm);
+  --radius: var(--r);
+  --radius-md: var(--r);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
 
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
@@ -44,6 +61,7 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 26px;
+    font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -65,34 +83,48 @@
 }
 
 @layer components {
-  /* Type scale */
-  .t-display-xl { font-family: var(--font-serif); font-size: 52px; line-height: 54px; letter-spacing: -0.02em; font-weight: 400; font-variation-settings: "opsz" 72; }
-  .t-display-l { font-family: var(--font-serif); font-size: 40px; line-height: 44px; letter-spacing: -0.015em; font-weight: 400; }
-  .t-h1 { font-family: var(--font-serif); font-size: 34px; line-height: 40px; letter-spacing: -0.01em; font-weight: 400; }
-  .t-h2 { font-family: var(--font-serif); font-size: 28px; line-height: 34px; letter-spacing: -0.005em; font-weight: 400; }
-  .t-h3 { font-family: var(--font-sans); font-size: 22px; line-height: 30px; font-weight: 600; }
-  .t-h4 { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 600; }
-  .t-body-l { font-size: 19px; line-height: 30px; }
+  /* Type scale: one family, set tight at display sizes. */
+  .t-display-xl { font-size: 48px; line-height: 50px; letter-spacing: -0.045em; font-weight: 600; }
+  .t-display-l { font-size: 38px; line-height: 42px; letter-spacing: -0.04em; font-weight: 600; }
+  .t-h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.035em; font-weight: 600; }
+  .t-h2 { font-size: 28px; line-height: 34px; letter-spacing: -0.03em; font-weight: 600; }
+  .t-h3 { font-size: 20px; line-height: 28px; letter-spacing: -0.02em; font-weight: 600; }
+  .t-h4 { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; font-weight: 600; }
+  .t-body-l { font-size: 18px; line-height: 29px; letter-spacing: -0.005em; }
   .t-body { font-size: 16px; line-height: 26px; }
   .t-body-s { font-size: 14px; line-height: 22px; }
-  .t-label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
-  .t-data-l { font-family: var(--font-mono); font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-  .t-data { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  .t-label { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -0.005em; }
+  .t-data-l { font-family: var(--font-mono); font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .t-data { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .t-data-s { font-family: var(--font-mono); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
-  .t-code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; }
+  .t-code { font-family: var(--font-mono); font-size: 13.5px; line-height: 22px; }
   @media (min-width: 768px) {
-    .t-display-xl { font-size: 88px; line-height: 88px; }
-    .t-display-l { font-size: 64px; line-height: 68px; }
-    .t-h1 { font-size: 48px; line-height: 54px; }
+    .t-display-xl { font-size: 76px; line-height: 76px; }
+    .t-display-l { font-size: 56px; line-height: 60px; }
+    .t-h1 { font-size: 46px; line-height: 52px; }
     .t-h2 { font-size: 34px; line-height: 40px; }
   }
 
+  /* Surfaces: a panel groups related data; sections themselves stay open. */
+  .panel { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+  .panel-raised { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--shadow-2); }
+  .night { background: var(--night); color: var(--night-ink); }
+  /* The horizon line: where sealed things open. */
+  .horizon-line { height: 1px; background: var(--horizon); }
+  .horizon-glow { background: radial-gradient(60% 120% at 50% 100%, rgba(138, 99, 242, 0.28), rgba(47, 91, 255, 0.14) 40%, transparent 70%); }
+
   .measure { max-width: 68ch; }
+  /* A faint survey grid behind the hero, fading toward the horizon. */
+  .hero-grid {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
+  }
 
   /* Hatching marks anything time-locked. */
   .hatch {
-    background-color: var(--paper-sunken);
-    background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--signal) 35%, transparent) 0 1px, transparent 1px 6px);
+    background-color: var(--signal-soft);
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--signal) 30%, transparent) 0 1px, transparent 1px 7px);
   }
   .unseal {
     animation: cs-unseal 320ms var(--ease-wipe) forwards;
@@ -103,8 +135,16 @@
   .tape-enter {
     animation: cs-enter 240ms var(--ease) both;
   }
+  /* The one page-load moment: the hero rises above the horizon. */
+  .rise {
+    animation: cs-rise 700ms var(--ease) both;
+  }
 }
 
+@keyframes cs-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes cs-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
@@ -119,7 +159,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .tape-enter, .unseal { animation: none; }
+  .live-dot, .tape-enter, .unseal, .rise { animation: none; }
   .unseal { clip-path: inset(0 0 0 100%); }
 }
 

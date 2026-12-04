@@ -48,7 +48,7 @@ export default function Sell() {
               You don't need to resolve anything — anyone can — but resolving promptly keeps your record current.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-sm border border-rule bg-paper-sunken p-5 t-data-s leading-relaxed">
+          <pre className="night overflow-x-auto rounded-lg border border-night-rule p-6 t-data-s leading-relaxed text-night-ink">
             <code>{CLI}</code>
           </pre>
         </div>

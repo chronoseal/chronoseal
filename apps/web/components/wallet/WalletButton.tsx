@@ -10,17 +10,18 @@ export function WalletButton() {
   return (
     <ConnectButton.Custom>
       {({ account, chain, mounted, openConnectModal, openAccountModal, openChainModal }) => {
-        if (!mounted) return <span className="inline-block h-11 w-[132px]" aria-hidden />;
+        if (!mounted) return <span className="inline-block h-9 w-[132px]" aria-hidden />;
         if (!account) {
           return (
-            <Button variant="secondary" onClick={openConnectModal}>
-              Connect wallet
+            <Button variant="primary" size="sm" onClick={openConnectModal}>
+              <span className="sm:hidden">Connect</span>
+              <span className="max-sm:hidden">Connect wallet</span>
             </Button>
           );
         }
         if (chain?.unsupported) {
           return (
-            <Button variant="signal" onClick={openChainModal}>
+            <Button variant="signal" size="sm" onClick={openChainModal}>
               Wrong network
             </Button>
           );
@@ -28,15 +29,16 @@ export function WalletButton() {
         return (
           <span className="flex items-center gap-2">
             {session.ready ? (
-              <Link href="/app" className={buttonClass("ghost", "md", "max-sm:hidden")}>
+              <Link href="/app" className={buttonClass("ghost", "sm", "max-sm:hidden")}>
                 App
               </Link>
             ) : (
-              <Button variant="primary" onClick={() => void session.signIn()} disabled={session.signingIn} className="max-sm:hidden">
+              <Button variant="primary" size="sm" onClick={() => void session.signIn()} disabled={session.signingIn} className="max-sm:hidden">
                 {session.signingIn ? "Check wallet…" : "Sign in"}
               </Button>
             )}
-            <button type="button" onClick={openAccountModal} className="h-11 rounded-sm border border-rule px-3 t-data-s hover:bg-hover" aria-label={`Wallet ${account.address}`}>
+            <button type="button" onClick={openAccountModal} className="flex h-9 items-center gap-2 rounded-pill border border-rule bg-paper-raised pl-1.5 pr-3 t-data-s hover:bg-hover" aria-label={`Wallet ${account.address}`}>
+              <span aria-hidden className="h-6 w-6 rounded-pill" style={{ background: `conic-gradient(from ${parseInt(account.address.slice(2, 6), 16) % 360}deg, #2f5bff, #8a63f2, #ff9f1c, #2f5bff)` }} />
               {account.displayName}
             </button>
           </span>

@@ -76,7 +76,7 @@ export function BarChart({
         <div className="max-h-72 overflow-y-auto">
           <table className="w-full t-data-s">
             <thead>
-              <tr className="border-b border-rule-strong text-left">
+              <tr className="border-b border-rule text-left">
                 <th className="py-1 font-normal">Day (UTC)</th>
                 {series.map((s) => (
                   <th key={s.key} className="py-1 text-right font-normal">
@@ -145,7 +145,7 @@ export function BarChart({
           </svg>
           {hover !== null && !empty ? (
             <div
-              className="pointer-events-none absolute top-0 rounded-sm border border-rule bg-paper-raised px-3 py-2 shadow-sm"
+              className="pointer-events-none absolute top-0 rounded-md border border-rule bg-paper-raised px-3 py-2 [box-shadow:var(--shadow-2)]"
               style={{ left: `${((PAD.l + hover * step + step / 2) / W) * 100}%`, transform: hover > n / 2 ? "translateX(-105%)" : "translateX(5%)" }}
             >
               <p className="t-data-s text-ink-2">{labels[hover]}</p>

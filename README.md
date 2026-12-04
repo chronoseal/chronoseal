@@ -18,7 +18,7 @@ when their horizon ends, and scored against Chainlink prices on Robinhood Chain.
 | `apps/api` | HTTP API: wallet sign-in, public records, sealed delivery relay, webhooks, live event streams |
 | `packages/sdk` | TypeScript SDK and the `chronoseal` CLI for sellers, buyers and anyone verifying results |
 | `packages/mcp` | MCP server exposing the SDK to AI agents, with a daily spending limit |
-| `packages/ui` | Design system: paper and graphite tokens, type scale, number formatting and shared React components |
+| `packages/ui` | Design system: light and dark tokens, type scale, number formatting and shared React components |
 | `apps/web` | Website, app and docs (Next.js): channels, records, calls, subscribing, inbox, selling, settings and `/docs` |
 | `python` | Python client with the same operations, including a tlock port tested against tlock-js |
 | `packages/testkit` | Local Anvil chain with the contracts and mock feeds, for integration tests |

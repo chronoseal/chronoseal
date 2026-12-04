@@ -29,10 +29,13 @@ export function EligibilityNotice() {
     setShow(false);
   };
   return (
-    <aside aria-label="Eligibility" className="fixed inset-x-0 bottom-0 z-40 border-t border-rule-strong bg-paper-raised">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:gap-8 md:px-10">
-        <p className="t-body-s text-ink-2 measure">{ELIGIBILITY_TEXT}</p>
-        <Button variant="secondary" onClick={dismiss} className="md:ml-auto">
+    <aside
+      aria-label="Eligibility"
+      className="rise fixed bottom-3 left-3 right-3 z-40 rounded-lg border border-rule bg-paper-raised/95 backdrop-blur-[10px] [box-shadow:var(--shadow-overlay)] md:bottom-5 md:left-auto md:right-5 md:max-w-[460px]"
+    >
+      <div className="flex flex-col gap-4 p-5">
+        <p className="t-body-s text-ink-2">{ELIGIBILITY_TEXT}</p>
+        <Button variant="secondary" size="sm" onClick={dismiss} className="self-start">
           Understood
         </Button>
       </div>

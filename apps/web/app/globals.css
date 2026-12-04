@@ -4,7 +4,7 @@
 @import "katex/dist/katex.min.css";
 @import "fumadocs-ui/css/preset.css";
 
-/* Docs components draw from the same paper and graphite tokens as the rest of the site. */
+/* Docs components draw from the same light and dark tokens as the rest of the site. */
 @theme inline {
   --color-fd-background: var(--paper);
   --color-fd-foreground: var(--ink);
@@ -15,8 +15,8 @@
   --color-fd-card: var(--paper-raised);
   --color-fd-card-foreground: var(--ink);
   --color-fd-border: var(--rule);
-  --color-fd-primary: var(--ink);
-  --color-fd-primary-foreground: var(--paper);
+  --color-fd-primary: var(--signal);
+  --color-fd-primary-foreground: #ffffff;
   --color-fd-secondary: var(--paper-sunken);
   --color-fd-secondary-foreground: var(--ink);
   --color-fd-accent: var(--hover);
@@ -40,12 +40,14 @@
   main {
     flex: 1;
   }
-  .prose-ledger h2 { font-family: var(--font-serif); font-size: 28px; line-height: 34px; margin: 48px 0 12px; }
-  .prose-ledger h3 { font-weight: 600; font-size: 19px; margin: 32px 0 8px; }
-  .prose-ledger p, .prose-ledger li { max-width: 68ch; color: var(--ink); }
+  .prose-ledger h2 { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.03em; margin: 48px 0 12px; }
+  .prose-ledger h3 { font-weight: 600; font-size: 18px; letter-spacing: -0.015em; margin: 32px 0 8px; }
+  .prose-ledger p, .prose-ledger li { max-width: 68ch; color: var(--ink-2); }
   .prose-ledger p + p { margin-top: 12px; }
-  .prose-ledger ul { list-style: square; padding-left: 20px; margin: 12px 0; }
+  .prose-ledger ul { list-style: disc; padding-left: 20px; margin: 12px 0; }
+  .prose-ledger li::marker { color: var(--signal); }
   .prose-ledger li + li { margin-top: 6px; }
-  .prose-ledger a { text-decoration: underline; }
-  .prose-ledger code { font-family: var(--font-mono); font-size: 14px; background: var(--paper-raised); padding: 1px 4px; border-radius: 2px; }
+  .prose-ledger a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-ledger strong { color: var(--ink); font-weight: 600; }
+  .prose-ledger code { font-family: var(--font-mono); font-size: 13.5px; background: var(--paper-sunken); padding: 2px 6px; border-radius: 6px; }
 }

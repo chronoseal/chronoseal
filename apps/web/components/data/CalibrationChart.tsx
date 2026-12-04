@@ -34,7 +34,7 @@ export function CalibrationChart({ bins, title = "Calibration" }: { bins: Calibr
       {table ? (
         <table className="w-full t-data-s">
           <thead>
-            <tr className="border-b border-rule-strong text-left">
+            <tr className="border-b border-rule text-left">
               <th className="py-1 font-normal">Stated</th>
               <th className="py-1 text-right font-normal">Went up</th>
               <th className="py-1 text-right font-normal">Calls</th>

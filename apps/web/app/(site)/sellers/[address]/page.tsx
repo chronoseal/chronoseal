@@ -38,7 +38,7 @@ export default async function SellerPage({ params }: { params: Promise<{ address
         <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Hash value={s.address} href={explorer.address(s.address)} label="Seller address" />
           <span className="t-data-s text-ink-3">
-            First seen {formatUtc(s.firstSeenAt)} · {formatInt(s.channels.length)} channels · {formatInt(calls)} scored calls
+            First seen {formatUtc(s.firstSeenAt)}, {formatInt(s.channels.length)} channels, {formatInt(calls)} scored calls
           </span>
         </span>
       </PageHeader>
@@ -63,7 +63,7 @@ export default async function SellerPage({ params }: { params: Promise<{ address
                   </Link>
                   <span className="block t-data-s text-ink-3">
                     {formatHorizon(c.horizonSeconds)}
-                    {c.retired ? " · retired" : ""}
+                    {c.retired ? ", retired" : ""}
                   </span>
                 </TD>
                 <TD label="Verdict">

@@ -62,21 +62,22 @@ function Subscribe({ c }: { c: Channel }) {
   const cmd = `chronoseal subscribe ${c.channelId} --max-price ${c.price.formatted.replace(/,/g, "")}`;
   const open = c.accepting && !c.retired && c.activeSubscribers < c.maxSubscribers;
   return (
-    <aside className="flex flex-col gap-4 border border-rule-strong p-6" aria-label="Subscribe">
+    <aside className="panel-raised relative flex flex-col gap-4 overflow-hidden p-6" aria-label="Subscribe">
+      <div aria-hidden className="horizon-line absolute inset-x-0 top-0" />
       <span className="t-label text-ink-2">Subscription</span>
-      <p className="t-display-l">
-        {c.price.formatted} <span className="t-data text-ink-2">USDG / {formatPeriod(c.periodSeconds)}</span>
+      <p className="font-mono text-[44px] font-medium leading-none tracking-[-0.04em]">
+        {c.price.formatted} <span className="font-sans text-[15px] font-normal tracking-normal text-ink-2">USDG per {formatPeriod(c.periodSeconds)}</span>
       </p>
       <p className="t-body-s text-ink-2">
         Held in escrow. The seller keeps the share their calls earn; you get the rest back after the period.
       </p>
-      <p className="t-data-s">{c.retired ? "Retired — not accepting subscribers" : !open ? "No seats available" : `${c.maxSubscribers - c.activeSubscribers} of ${c.maxSubscribers} seats open`}</p>
+      <p className="t-body-s text-ink">{c.retired ? "Retired, not accepting subscribers" : !open ? "No seats available" : `${c.maxSubscribers - c.activeSubscribers} of ${c.maxSubscribers} seats open`}</p>
       {open ? <SubscribeDialog c={c} /> : null}
       {open ? (
         <div className="flex flex-col gap-2">
           <span className="t-label text-ink-3">From an agent</span>
           <div className="flex items-center gap-2">
-            <code className="flex-1 overflow-x-auto whitespace-nowrap rounded-sm bg-paper-sunken px-3 py-2 t-data-s">{cmd}</code>
+            <code className="flex-1 overflow-x-auto whitespace-nowrap rounded-md bg-paper-sunken px-3 py-2 t-data-s">{cmd}</code>
             <Button
               variant="ghost"
               onClick={() => {
@@ -117,10 +118,10 @@ export function ChannelView({ id, initial }: { id: string; initial?: Channel }) 
   const name = c.name ?? `Channel ${c.channelId}`;
   return (
     <>
-      <Container className="pt-16 md:pt-24">
-        <span className="t-label text-ink-2">
-          Channel #{c.channelId} · by{" "}
-          <Link href={`/sellers/${c.seller}`} className="normal-case underline">
+      <Container className="rise pt-14 md:pt-20">
+        <span className="inline-flex h-7 items-center gap-1 rounded-pill border border-rule bg-paper-raised px-3 text-[13px] text-ink-2">
+          Channel #{c.channelId} by{" "}
+          <Link href={`/sellers/${c.seller}`} className="font-medium text-ink underline">
             {c.sellerName ?? `${c.seller.slice(0, 6)}…${c.seller.slice(-4)}`}
           </Link>
         </span>
@@ -148,12 +149,12 @@ export function ChannelView({ id, initial }: { id: string; initial?: Channel }) 
           {[
             ["Mean score", formatScore(r.meanScore), r.scoreCi95 ? `95%: ${formatScore(r.scoreCi95[0])} to ${formatScore(r.scoreCi95[1])}` : "Interval from 30 scored calls"],
             ["Mean Brier", formatBrier(r.meanBrier), `Full pay at ${formatBrier(c.fullPayBrier)}`],
-            ["Scored calls", formatInt(r.callsResolved), `${r.callsVoid} void · ${r.callsUnrevealed} unopened · ${r.callsPending} sealed`],
+            ["Scored calls", formatInt(r.callsResolved), `${r.callsVoid} void, ${r.callsUnrevealed} unopened, ${r.callsPending} sealed`],
             ["Hit rate", formatPercent(r.hitRate), "Calls on the right side of 50%"],
           ].map(([k, v, sub]) => (
-            <div key={k} className="border-t border-rule pt-3">
+            <div key={k} className="panel p-5">
               <dt className="t-label text-ink-2">{k}</dt>
-              <dd className="mt-1 t-data-l">{v}</dd>
+              <dd className="mt-2 t-data-l">{v}</dd>
               <dd className="mt-1 t-data-s text-ink-3">{sub}</dd>
             </div>
           ))}
@@ -220,7 +221,7 @@ export function ChannelView({ id, initial }: { id: string; initial?: Channel }) 
           ]}
         />
         <p className="mt-6 t-body-s text-ink-2">
-          Check every number yourself: <code className="t-code">chronoseal verify --channel {c.channelId}</code>
+          Check every number yourself: <code className="t-code rounded-sm bg-paper-sunken px-1.5 py-0.5">chronoseal verify --channel {c.channelId}</code>
         </p>
       </Section>
     </>

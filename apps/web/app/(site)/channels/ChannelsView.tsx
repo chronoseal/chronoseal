@@ -1,4 +1,5 @@
 "use client";
+import { LayoutGrid, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { HORIZON_LABELS, HORIZONS, PERIOD_LABELS, PERIODS } from "@chronoseal/core";
@@ -39,11 +40,11 @@ function Row({ c }: { c: Channel }) {
   return (
     <TR interactive>
       <TD label="Channel">
-        <Link href={`/channels/${c.channelId}`} className="font-semibold">
+        <Link href={`/channels/${c.channelId}`} className="font-semibold no-underline hover:underline">
           {c.name ?? `Channel ${c.channelId}`}
         </Link>
         <span className="block t-data-s text-ink-3">
-          {c.assets.map((a) => a.symbol ?? "?").join(" · ") || "—"} · {formatHorizon(c.horizonSeconds)}
+          {c.assets.map((a) => a.symbol ?? "?").join(", ") || "—"}, {formatHorizon(c.horizonSeconds)}
         </span>
       </TD>
       <TD label="Verdict">
@@ -68,6 +69,57 @@ function Row({ c }: { c: Channel }) {
   );
 }
 
+function Card({ c }: { c: Channel }) {
+  const r = c.record;
+  const seats = c.maxSubscribers ? c.activeSubscribers / c.maxSubscribers : 0;
+  return (
+    <li>
+      <Link href={`/channels/${c.channelId}`} className="panel group flex h-full flex-col gap-5 p-5 no-underline transition-[box-shadow,border-color] hover:border-rule-strong hover:[box-shadow:var(--shadow-2)]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block truncate text-[16px] font-semibold tracking-[-0.015em] text-ink">{c.name ?? `Channel ${c.channelId}`}</span>
+            <span className="block truncate text-[13px] text-ink-3">by {c.sellerName ?? `${c.seller.slice(0, 6)}…${c.seller.slice(-4)}`}</span>
+          </div>
+          <Badge variant={r.verdict} />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {c.assets.map((a) => (
+            <span key={a.assetId} className="rounded-pill bg-paper-sunken px-2.5 py-1 text-[12.5px] font-medium text-ink-2">
+              {a.symbol ?? "?"}
+            </span>
+          ))}
+          <span className="rounded-pill bg-signal-soft px-2.5 py-1 text-[12.5px] font-medium text-signal-ink">{formatHorizon(c.horizonSeconds)} horizon</span>
+        </div>
+        <dl className="grid grid-cols-3 gap-3 border-t border-rule pt-4">
+          <div>
+            <dt className="text-[12.5px] text-ink-3">Mean score</dt>
+            <dd className={`mt-1 font-mono text-[20px] font-medium tracking-[-0.03em] ${(r.meanScore ?? 0) < 0 ? "text-negative" : "text-ink"}`}>{formatScore(r.meanScore)}</dd>
+          </div>
+          <div>
+            <dt className="text-[12.5px] text-ink-3">Mean Brier</dt>
+            <dd className="mt-1 font-mono text-[20px] font-medium tracking-[-0.03em]">{formatBrier(r.meanBrier)}</dd>
+          </div>
+          <div>
+            <dt className="text-[12.5px] text-ink-3">Scored</dt>
+            <dd className="mt-1 font-mono text-[20px] font-medium tracking-[-0.03em]">{formatInt(r.callsResolved)}</dd>
+          </div>
+        </dl>
+        <div className="mt-auto flex items-center gap-4">
+          <span className="text-[14px] font-medium text-ink">
+            {c.price.formatted} <span className="font-normal text-ink-3">USDG per {formatPeriod(c.periodSeconds)}</span>
+          </span>
+          <span className="ml-auto flex items-center gap-2 text-[12.5px] text-ink-3">
+            {c.retired ? "Retired" : !c.accepting ? "Closed" : `${c.activeSubscribers}/${c.maxSubscribers} seats`}
+            <span className="relative h-1.5 w-14 overflow-hidden rounded-pill bg-paper-sunken" aria-hidden>
+              <span className="absolute inset-y-0 left-0 rounded-pill bg-ink-3" style={{ width: `${Math.min(100, seats * 100)}%` }} />
+            </span>
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 export function ChannelsView() {
   const params = useSearchParams();
   const router = useRouter();
@@ -83,6 +135,13 @@ export function ChannelsView() {
   };
   const rows = q.data?.pages.flatMap((p) => p.data) ?? [];
   const filtered = KEYS.some((k) => k !== "sort" && f[k]);
+  const view = params.get("view") === "cards" ? "cards" : "table";
+  const setView = (v: "cards" | "table") => {
+    const next = new URLSearchParams(params.toString());
+    if (v === "cards") next.set("view", "cards");
+    else next.delete("view");
+    router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -158,6 +217,31 @@ export function ChannelsView() {
         </Field>
       </form>
 
+      <div className="flex items-center justify-between gap-4">
+        <p className="t-body-s text-ink-2" aria-live="polite">
+          {q.data ? `${rows.length}${q.hasNextPage ? "+" : ""} channel${rows.length === 1 ? "" : "s"}` : "\u00a0"}
+        </p>
+        <div role="group" aria-label="View" className="inline-flex gap-1 rounded-md bg-paper-sunken p-1">
+          {(
+            [
+              ["table", "Table", <Rows3 key="t" size={15} strokeWidth={1.75} />],
+              ["cards", "Cards", <LayoutGrid key="c" size={15} strokeWidth={1.75} />],
+            ] as const
+          ).map(([v, label, icon]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`flex h-8 items-center gap-1.5 rounded-sm px-3 t-body-s ${view === v ? "bg-paper-raised text-ink shadow-1" : "text-ink-2 hover:text-ink"}`}
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {q.isPending ? (
         <Skeleton rows={6} />
       ) : q.isError ? (
@@ -183,6 +267,13 @@ export function ChannelsView() {
         </EmptyState>
       ) : (
         <>
+          {view === "cards" ? (
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {rows.map((c) => (
+                <Card key={c.channelId} c={c} />
+              ))}
+            </ul>
+          ) : (
           <Table caption="Channels">
             <THead>
               <TR>
@@ -201,6 +292,7 @@ export function ChannelsView() {
               ))}
             </tbody>
           </Table>
+          )}
           {q.hasNextPage ? (
             <Button variant="secondary" className="self-start" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
               {q.isFetchingNextPage ? "Loading…" : "Show more"}

@@ -75,13 +75,13 @@ function ChannelBlock({ c }: { c: MyChannel }) {
   const r = c.record;
   const d = c.delivery;
   return (
-    <article className="border-t border-rule-strong py-6">
+    <article className="panel p-6">
       <div className="flex flex-wrap items-baseline gap-3">
         <Link href={`/channels/${c.channelId}`} className="t-h4">
           {c.name ?? `Channel ${c.channelId}`}
         </Link>
         <span className="t-data-s text-ink-3">
-          #{c.channelId} · {formatHorizon(c.horizonSeconds)} · {c.price.formatted} USDG
+          #{c.channelId}, {formatHorizon(c.horizonSeconds)}, {c.price.formatted} USDG
         </span>
         <Badge variant={r.verdict} />
         {c.retired ? <Badge variant="neutral">Retired</Badge> : !c.accepting ? <Badge variant="caution">Not accepting</Badge> : null}

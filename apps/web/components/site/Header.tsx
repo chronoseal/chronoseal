@@ -1,37 +1,40 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Wordmark as Mark } from "@/components/brand/Logo";
 import { NAV } from "@/lib/site";
-import { LiveIndicator, MobileMenu, ScrollRule } from "./HeaderClient";
+import { CommandPalette, MobileMenu, NavLink, NetworkStatus, ScrollShadow, ThemeToggle } from "./HeaderClient";
 
 export function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2 no-underline" aria-label="Chronoseal home">
-      <span aria-hidden className="inline-block h-2 w-2 bg-signal" />
-      <span className="font-serif text-[22px] leading-none">Chronoseal</span>
+    <Link href="/" className="rounded-md no-underline" aria-label="Chronoseal home">
+      <Mark />
     </Link>
   );
 }
 
-/** Sticky 64px header. `wallet` is the connect control, rendered on every page. */
+/** A floating header: brand, main pages, search, network status, theme and the wallet. */
 export function Header({ wallet, subnav }: { wallet?: ReactNode; subnav?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 bg-paper/[.92] backdrop-blur-[8px]">
-      <ScrollRule />
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-8 px-5 md:px-6 lg:px-8 xl:px-10">
-        <Wordmark />
-        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="t-body-s text-ink-2 no-underline hover:text-ink">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-5">
-          <LiveIndicator />
-          {wallet}
-          <MobileMenu />
+    <header className="sticky top-0 z-30 px-3 pt-3 md:px-4">
+      <ScrollShadow>
+        <div className="flex h-14 items-center gap-4 pl-3 sm:gap-6 sm:pl-4 pr-2 md:pl-5 lg:pl-[31px] lg:pr-[10px]">
+          <Wordmark />
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {NAV.map((n) => (
+              <NavLink key={n.href} href={n.href}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <CommandPalette />
+            <NetworkStatus />
+            <ThemeToggle className="max-sm:hidden" />
+            {wallet}
+            <MobileMenu />
+          </div>
         </div>
-      </div>
+      </ScrollShadow>
       {subnav}
     </header>
   );

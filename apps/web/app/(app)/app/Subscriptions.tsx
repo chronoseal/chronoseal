@@ -126,7 +126,7 @@ export function Subscriptions() {
                   <TD label="Channel">
                     <ChannelName id={s.channelId} />
                     <span className="block t-data-s text-ink-3">
-                      #{s.subId} · {s.price.formatted} USDG
+                      #{s.subId}, {s.price.formatted} USDG
                     </span>
                   </TD>
                   <TD label="Status">

@@ -52,7 +52,7 @@ export function ScoreSeriesChart({ points }: { points: ScorePoint[] }) {
         <div className="max-h-72 overflow-y-auto">
           <table className="w-full t-data-s">
             <thead>
-              <tr className="border-b border-rule-strong text-left">
+              <tr className="border-b border-rule text-left">
                 <th className="py-1 font-normal">Scored calls</th>
                 <th className="py-1 text-right font-normal">Mean score</th>
                 <th className="py-1 text-right font-normal">95% interval</th>
@@ -113,7 +113,7 @@ export function ScoreSeriesChart({ points }: { points: ScorePoint[] }) {
           </svg>
           {hover !== null ? (
             <div
-              className="pointer-events-none absolute top-0 rounded-sm border border-rule bg-paper-raised px-3 py-2"
+              className="pointer-events-none absolute top-0 rounded-md border border-rule bg-paper-raised px-3 py-2 [box-shadow:var(--shadow-2)]"
               style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > n / 2 ? "translateX(-105%)" : "translateX(5%)" }}
             >
               <p className="t-data-s text-ink-2">After {points[hover]!.resolvedCount} calls</p>

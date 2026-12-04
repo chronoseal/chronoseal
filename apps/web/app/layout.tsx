@@ -8,8 +8,9 @@ import { EligibilityNotice, StaleBanner } from "@/components/site/Notices";
 import { SequencerBanner, WrongNetworkBanner } from "@/components/wallet/NetworkBanners";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { env } from "@/lib/env";
-import { newsreader, plexMono, plexSans } from "@/lib/fonts";
+import { geist, geistMono } from "@/lib/fonts";
 import { SITE_NAME } from "@/lib/site";
+import { parseTheme } from "@/lib/theme";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -21,14 +22,14 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#f3f0e8" };
+export const viewport: Viewport = { themeColor: "#090d1a" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const theme = (await cookies()).get("cs_theme")?.value === "graphite" ? "graphite" : "paper";
+  const theme = parseTheme((await cookies()).get("cs_theme")?.value);
   return (
-    <html lang="en" data-theme={theme} className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" data-theme={theme} className={`${geist.variable} ${geistMono.variable}`}>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-paper-raised focus:p-2">
           Skip to content
         </a>
         <Providers>

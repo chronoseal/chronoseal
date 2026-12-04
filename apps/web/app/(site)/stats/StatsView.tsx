@@ -49,7 +49,7 @@ export function StatsView() {
 
   return (
     <div className="flex flex-col gap-16">
-      <LedgerLine />
+      <LedgerLine tone="paper" />
       {stats.data ? (
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
@@ -60,7 +60,7 @@ export function StatsView() {
             ["Held in escrow", `${stats.data.usdgHeld.formatted} USDG`],
             ["Protocol fees", `${stats.data.usdgFees.formatted} USDG`],
           ].map(([k, v]) => (
-            <div key={k} className="border-t border-rule pt-3">
+            <div key={k} className="panel p-5">
               <dt className="t-label text-ink-2">{k}</dt>
               <dd className="mt-1 t-data-l">{v}</dd>
             </div>
@@ -69,14 +69,14 @@ export function StatsView() {
       ) : null}
 
       <div className="flex flex-col gap-8">
-        <div role="group" aria-label="Date range" className="flex gap-2">
+        <div role="group" aria-label="Date range" className="inline-flex w-fit gap-1 rounded-md bg-paper-sunken p-1">
           {RANGES.map((r) => (
             <button
               key={r.days}
               type="button"
               aria-pressed={range === r.days}
               onClick={() => setRange(r.days)}
-              className={`h-9 rounded-sm border px-3 t-data-s ${range === r.days ? "border-ink bg-ink text-paper" : "border-rule text-ink-2 hover:bg-hover"}`}
+              className={`h-8 rounded-sm px-3 t-body-s ${range === r.days ? "bg-paper-raised text-ink shadow-1" : "text-ink-2 hover:text-ink"}`}
             >
               {r.label}
             </button>

@@ -34,7 +34,7 @@ const MCP = `{
 
 function Code({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-sm border border-rule bg-paper-sunken p-5 t-data-s leading-relaxed">
+    <pre className="night overflow-x-auto rounded-lg border border-night-rule p-6 t-data-s leading-relaxed text-night-ink [box-shadow:var(--shadow-2)]">
       <code>{code}</code>
     </pre>
   );

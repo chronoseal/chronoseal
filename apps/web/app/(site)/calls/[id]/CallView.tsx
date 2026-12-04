@@ -90,13 +90,12 @@ export function CallView({ id, initial }: { id: string; initial?: Call }) {
 
   return (
     <>
-      <Container className="pt-16 md:pt-24">
-        <span className="t-label text-ink-2">
-          Call #{c.callId} ·{" "}
-          <Link href={`/channels/${c.channelId}`} className="underline">
+      <Container className="rise pt-14 md:pt-20">
+        <span className="inline-flex h-7 items-center gap-1 rounded-pill border border-rule bg-paper-raised px-3 text-[13px] text-ink-2">
+          Call #{c.callId}, number {Number(c.seq) + 1} in{" "}
+          <Link href={`/channels/${c.channelId}`} className="font-medium text-ink underline">
             {chName}
-          </Link>{" "}
-          · call {Number(c.seq) + 1} in this channel
+          </Link>
         </span>
         <h1 className="mt-4 t-h1 max-w-[24ch]">{headline(c)}</h1>
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -122,7 +121,7 @@ export function CallView({ id, initial }: { id: string; initial?: Call }) {
             </span>
             <span className="t-data-s text-ink-2">
               {formatUtc(c.opensAt)}
-              {c.tlockRound ? ` · drand round ${c.tlockRound}` : ""}
+              {c.tlockRound ? `, drand round ${c.tlockRound}` : ""}
             </span>
           </div>
           <p className="mt-6 t-body text-ink-2 measure">
@@ -156,7 +155,7 @@ export function CallView({ id, initial }: { id: string; initial?: Call }) {
                     term: "Start price",
                     value: r.start ? (
                       <span className="t-data">
-                        {formatPrice(r.start.answer, r.priceDecimals)} · {formatUtc(r.start.at)} · round {r.start.roundId}
+                        {formatPrice(r.start.answer, r.priceDecimals)} <span className="text-ink-3">at {formatUtc(r.start.at)}, round {r.start.roundId}</span>
                       </span>
                     ) : (
                       <span className="t-data">—</span>
@@ -166,7 +165,7 @@ export function CallView({ id, initial }: { id: string; initial?: Call }) {
                     term: "End price",
                     value: r.end ? (
                       <span className="t-data">
-                        {formatPrice(r.end.answer, r.priceDecimals)} · {formatUtc(r.end.at)} · round {r.end.roundId}
+                        {formatPrice(r.end.answer, r.priceDecimals)} <span className="text-ink-3">at {formatUtc(r.end.at)}, round {r.end.roundId}</span>
                       </span>
                     ) : (
                       <span className="t-data">—</span>

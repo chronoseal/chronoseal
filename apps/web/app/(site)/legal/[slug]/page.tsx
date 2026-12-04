@@ -20,7 +20,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   const doc = await loadLegal(slug);
   return (
     <>
-      <PageHeader label={`Legal · Updated ${doc.updated}`} title={doc.title}>
+      <PageHeader label={`Legal, updated ${doc.updated}`} title={doc.title}>
         {doc.description}
       </PageHeader>
       {doc.pendingReview ? (

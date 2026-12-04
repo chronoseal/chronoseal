@@ -48,7 +48,7 @@ const config: NextConfig = {
   // The Open Graph route reads these fonts at runtime.
   outputFileTracingIncludes: {
     "/legal/[slug]": ["./content/legal/*.md"],
-    "/og": ["./node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff", "./node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff"],
+    "/og": ["./node_modules/@fontsource/geist/files/geist-latin-400-normal.woff", "./node_modules/@fontsource/geist/files/geist-latin-600-normal.woff"],
   },
   async rewrites() {
     return sampleApi ? [{ source: "/v1/:path*", destination: `${sampleApi.replace(/\/$/, "")}/v1/:path*` }] : [];

@@ -1,69 +1,101 @@
-/* Chronoseal design tokens: paper, ink and one signal colour. Paper is the default theme. */
+/* Chronoseal design tokens. "The horizon": a call stays sealed until its horizon, then opens.
+   Cool daylight surfaces, a midnight band for the hero and footer, one blue for actions, and dawn
+   amber kept for the moment something opens. Light is the default theme. */
 
 :root,
-:root[data-theme="paper"] {
-  --paper: #f3f0e8;
-  --paper-raised: #faf8f3;
-  --paper-sunken: #e8e4d9;
-  --ink: #16150f;
-  --ink-2: #56524a;
-  --ink-3: #8a8578;
-  --rule: #d5cfc1;
-  --rule-strong: #16150f;
-  --signal: #e04e1b;
-  --signal-ink: #b23a10;
-  --positive: #1e6b47;
-  --negative: #9f1d35;
-  --caution: #8a5a00;
-  --caution-bg: #f4e7c8;
-  --hover: #ece8de;
-  --selection: #f6d3c3;
+:root[data-theme="light"] {
+  --paper: #f4f6f9;          /* page background */
+  --paper-raised: #ffffff;   /* panels, menus, inputs */
+  --paper-sunken: #eceff4;   /* wells, code, skeletons */
+  --ink: #141a2b;
+  --ink-2: #4b5468;
+  --ink-3: #848ca0;
+  --rule: #e2e6ee;
+  --rule-strong: #c7cdd9;
+  --signal: #2f5bff;         /* actions, focus, links */
+  --signal-ink: #2147d9;
+  --signal-soft: #e8eeff;
+  --on-signal: #ffffff;
+  --dawn: #ff9f1c;           /* opened, revealed, the horizon */
+  --dawn-soft: #fff3e0;
+  --positive: #0f8f5f;
+  --positive-soft: #e3f6ee;
+  --negative: #d63b48;
+  --negative-soft: #fdecee;
+  --caution: #a86a00;
+  --caution-bg: #fff4dc;
+  --hover: #eef1f6;
+  --selection: #d6e0ff;
 
-  --chart-1: #16150f;
-  --chart-2: #e04e1b;
-  --chart-3: #1f6aa5;
-  --chart-4: #7a8838;
-  --chart-5: #9c7434;
-  --chart-band: rgba(22, 21, 15, 0.1);
-  --chart-ref: #8a8578;
+  --night: #090d1a;          /* hero and footer band, in both themes */
+  --night-2: #111830;
+  --night-ink: #eef2ff;
+  --night-ink-2: #9aa3bf;
+  --night-rule: rgba(255, 255, 255, 0.1);
 
-  --shadow-overlay: 0 12px 32px rgba(22, 21, 15, 0.14);
+  --chart-1: #2f5bff;
+  --chart-2: #ff9f1c;
+  --chart-3: #0f8f5f;
+  --chart-4: #8a63f2;
+  --chart-5: #848ca0;
+  --chart-band: rgba(47, 91, 255, 0.12);
+  --chart-ref: #a3aabb;
+
+  --shadow-1: 0 1px 2px rgba(20, 26, 43, 0.05), 0 0 0 1px rgba(20, 26, 43, 0.04);
+  --shadow-2: 0 2px 4px rgba(20, 26, 43, 0.04), 0 8px 24px rgba(20, 26, 43, 0.06);
+  --shadow-overlay: 0 16px 48px rgba(9, 13, 26, 0.18), 0 2px 6px rgba(9, 13, 26, 0.08);
   color-scheme: light;
 }
 
-:root[data-theme="graphite"] {
-  --paper: #121211;
-  --paper-raised: #1b1b19;
-  --paper-sunken: #0c0c0b;
-  --ink: #ece9e1;
-  --ink-2: #a8a397;
-  --ink-3: #6e6a60;
-  --rule: #2d2c28;
-  --rule-strong: #ece9e1;
-  --signal: #ff6a35;
-  --signal-ink: #ff8a5e;
-  --positive: #55b98b;
-  --negative: #e5607a;
-  --caution: #e2a63e;
-  --caution-bg: #2a2112;
-  --hover: #22221f;
-  --selection: #4a2416;
+:root[data-theme="dark"] {
+  --paper: #0b1020;
+  --paper-raised: #121933;
+  --paper-sunken: #080c18;
+  --ink: #eef2ff;
+  --ink-2: #a5aec8;
+  --ink-3: #6f7894;
+  --rule: #1f2847;
+  --rule-strong: #34406a;
+  --signal: #6d8bff;
+  --signal-ink: #93a9ff;
+  --signal-soft: #17224a;
+  --on-signal: #0b1020;
+  --dawn: #ffb347;
+  --dawn-soft: #2b2010;
+  --positive: #3fd19a;
+  --positive-soft: #0f2b24;
+  --negative: #ff6b78;
+  --negative-soft: #331520;
+  --caution: #f2b84b;
+  --caution-bg: #2c2312;
+  --hover: #18213f;
+  --selection: #26387a;
 
-  --chart-1: #ece9e1;
-  --chart-2: #f2612b;
-  --chart-3: #5fa3d6;
-  --chart-4: #aebd6a;
-  --chart-5: #d2a867;
-  --chart-band: rgba(236, 233, 225, 0.12);
-  --chart-ref: #6e6a60;
+  --night: #060914;
+  --night-2: #0d1328;
 
-  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --chart-1: #6d8bff;
+  --chart-2: #ffb347;
+  --chart-3: #3fd19a;
+  --chart-4: #b197ff;
+  --chart-5: #6f7894;
+  --chart-band: rgba(109, 139, 255, 0.16);
+  --chart-ref: #4a5475;
+
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
 
 :root {
-  --r: 2px;
+  --r-sm: 8px;
+  --r: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
   --r-pill: 999px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-wipe: cubic-bezier(0.6, 0, 0.2, 1);
+  /* The horizon: night blue rising into dawn. Used as a line and a glow, never as text fill. */
+  --horizon: linear-gradient(90deg, rgba(47, 91, 255, 0) 0%, #2f5bff 22%, #8a63f2 50%, #ff9f1c 78%, rgba(255, 159, 28, 0) 100%);
 }

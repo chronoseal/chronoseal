@@ -12,18 +12,18 @@ export function Dialog({ open, onOpenChange, title, description, children, trigg
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/30" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[#090d1a]/40 backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className={cn(
             "fixed z-50 flex max-h-[90vh] flex-col gap-4 overflow-y-auto border border-rule bg-paper-raised p-6 text-ink [box-shadow:var(--shadow-overlay)]",
-            "max-md:inset-x-0 max-md:bottom-0 max-md:rounded-t-sm",
-            "md:left-1/2 md:top-1/2 md:w-full md:max-w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-sm",
+            "max-md:inset-x-0 max-md:bottom-0 max-md:rounded-t-xl",
+            "md:left-1/2 md:top-1/2 md:w-full md:max-w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl",
           )}
         >
           <div aria-hidden className="mx-auto h-1 w-10 rounded-pill bg-rule md:hidden" />
           <div className="flex items-start justify-between gap-4">
             <DialogPrimitive.Title className="t-h3">{title}</DialogPrimitive.Title>
-            <DialogPrimitive.Close aria-label="Close" className="text-ink-2 hover:text-ink">
+            <DialogPrimitive.Close aria-label="Close" className="-m-1 rounded-md p-1 text-ink-2 hover:bg-hover hover:text-ink">
               <X size={18} strokeWidth={1.5} />
             </DialogPrimitive.Close>
           </div>
@@ -38,12 +38,12 @@ export function Dialog({ open, onOpenChange, title, description, children, trigg
 export function Tabs({ tabs, defaultValue, value, onValueChange, className }: { tabs: { value: string; label: string; content: ReactNode }[]; defaultValue?: string; value?: string; onValueChange?: (v: string) => void; className?: string }) {
   return (
     <TabsPrimitive.Root defaultValue={defaultValue ?? tabs[0]?.value} value={value} onValueChange={onValueChange} className={className}>
-      <TabsPrimitive.List className="flex gap-6 border-b border-rule">
+      <TabsPrimitive.List className="inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-paper-sunken p-1">
         {tabs.map((t) => (
           <TabsPrimitive.Trigger
             key={t.value}
             value={t.value}
-            className="-mb-px border-b-2 border-transparent py-2.5 t-label text-ink-2 hover:text-ink data-[state=active]:border-rule-strong data-[state=active]:text-ink"
+            className="h-8 whitespace-nowrap rounded-sm px-3 t-label text-ink-2 transition-colors hover:text-ink data-[state=active]:bg-paper-raised data-[state=active]:text-ink data-[state=active]:shadow-1"
           >
             {t.label}
           </TabsPrimitive.Trigger>
@@ -64,7 +64,7 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content sideOffset={6} className="z-50 max-w-xs rounded-sm bg-ink px-3 py-2 t-body-s text-paper">
+          <TooltipPrimitive.Content sideOffset={6} className="z-50 max-w-xs rounded-md bg-ink px-3 py-2 t-body-s text-paper [box-shadow:var(--shadow-overlay)]">
             {content}
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>

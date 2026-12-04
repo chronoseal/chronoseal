@@ -6,23 +6,16 @@ import { apiAuth } from "@/lib/api";
 import { useDeliveryKey } from "@/lib/delivery-key";
 import { useSessions } from "@/lib/my";
 import { useSession } from "@/lib/session";
-
-type Theme = "paper" | "graphite";
-
-/** Sets the theme on the page and in the cs_theme cookie the server reads. */
-export function applyTheme(t: Theme) {
-  document.documentElement.dataset.theme = t;
-  document.cookie = `cs_theme=${t}; Max-Age=${365 * 86400}; Path=/; SameSite=Lax; Secure`;
-}
+import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 
 function ThemeSetting() {
-  const [theme, setTheme] = useState<Theme>("paper");
-  useEffect(() => setTheme(document.documentElement.dataset.theme === "graphite" ? "graphite" : "paper"), []);
+  const [theme, setTheme] = useState<Theme>("light");
+  useEffect(() => setTheme(currentTheme()), []);
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="t-h4">Appearance</legend>
-      <div className="flex gap-2" role="radiogroup" aria-label="Theme">
-        {(["paper", "graphite"] as const).map((t) => (
+      <div className="inline-flex w-fit gap-1 rounded-md bg-paper-sunken p-1" role="radiogroup" aria-label="Theme">
+        {(["light", "dark"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -32,9 +25,9 @@ function ThemeSetting() {
               setTheme(t);
               applyTheme(t);
             }}
-            className={`h-11 rounded-sm border px-4 t-body-s ${theme === t ? "border-ink bg-ink text-paper" : "border-rule hover:bg-hover"}`}
+            className={`h-9 rounded-sm px-4 t-body-s ${theme === t ? "bg-paper-raised text-ink shadow-1" : "text-ink-2 hover:text-ink"}`}
           >
-            {t === "paper" ? "Paper (light)" : "Graphite (dark)"}
+            {t === "light" ? "Light" : "Dark"}
           </button>
         ))}
       </div>
@@ -128,7 +121,7 @@ function SessionsSetting() {
             <li key={s.id} className="flex flex-wrap items-center gap-3 border-b border-rule py-3">
               <span className="t-body-s">{s.kind === "agent" ? "Agent token" : "Browser"}</span>
               <span className="t-data-s text-ink-3">
-                since {formatUtc(s.createdAt)} · expires {formatUtc(s.expiresAt)}
+                since {formatUtc(s.createdAt)}, expires {formatUtc(s.expiresAt)}
               </span>
               {s.current ? (
                 <span className="ml-auto t-label text-ink-2">This browser</span>
