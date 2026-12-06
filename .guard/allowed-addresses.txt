@@ -61,3 +61,14 @@
 0x6330D8C3178a418788dF01a47479c0ce7CCF450b
 # PLTR Stock Token
 0x894E1EC2D74FFE5AEF8Dc8A9e84686acCB964F2A
+# Chronoseal contracts on Robinhood Chain (deployments/4663.json)
+# ChronosealConfig
+0xFB4197127bF07DDeAe4CB1b2639b13e5B9473D8D
+# CallBook
+0x2801D5cEC9F364CC323E853D6581663c4AE1D7c7
+# SubscriptionEscrow
+0x22056f018e6278Dd93DC69f20ecC580C0B0ceaE2
+# TimelockController that owns ChronosealConfig
+0xDdFdcC8DC1c0DBAe0C6232b1CaEd1D3AA3F0083F
+# Safe: proposer and executor on the timelock, and the protocol treasury
+0x0f2a17Dbf95Bb0908c8E654C4E79ba567d02F050
