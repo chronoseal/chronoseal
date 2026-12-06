@@ -30,8 +30,9 @@ filled in and the timelock delay is 48 hours. See `config/README.md` for the ass
 ### What you need
 
 - **Foundry** (`forge`, `cast`) on the machine that deploys, and Git to check out the release commit.
-- **A hardware wallet** (Ledger) for the deployer account, holding a little ETH on Robinhood Chain for gas. The
-  deployer only sends the deployment transactions; it owns nothing afterwards.
+- **A deployer account** holding a little ETH on Robinhood Chain for gas: a Ledger, or a browser wallet such as
+  Rabby or MetaMask. The deployer only sends the deployment transactions; it owns nothing afterwards, so a fresh
+  account used for nothing else is enough.
 - **A Safe multisig on Robinhood Chain** (`SAFE_ADDRESS`). It is the only proposer and executor on the 48-hour
   timelock that owns `ChronosealConfig`. Use at least two signers on separate devices.
 - **A treasury address** (`TREASURY_ADDRESS`) that receives protocol fees. A second Safe is a good choice.
@@ -58,19 +59,23 @@ filled in and the timelock delay is 48 hours. See `config/README.md` for the ass
 
    ```sh
    set -a; source ../../.env; set +a
-   forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" --ledger --sender "$DEPLOYER_ADDRESS"
+   forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" --sender "$DEPLOYER_ADDRESS"
    ```
 
-   `DEPLOYER_ADDRESS` is the Ledger account that pays the fees. A simulation also writes
-   `deployments/4663.json`; the real run in the next step overwrites it.
+   `DEPLOYER_ADDRESS` is the account that pays the fees. A simulation needs no wallet: it signs nothing and
+   prints the estimated cost. It also writes `deployments/4663.json`; the real run in the next step overwrites it.
 
-5. Deploy, confirming each transaction on the Ledger:
+5. Deploy, confirming each transaction in the wallet. With a browser wallet:
 
    ```sh
    GIT_COMMIT=$(git rev-parse HEAD) forge script script/Deploy.s.sol --rpc-url "$DEPLOY_RPC_URL" \
-     --ledger --sender "$DEPLOYER_ADDRESS" --slow --broadcast \
+     --browser --sender "$DEPLOYER_ADDRESS" --slow --broadcast \
      --verify --verifier blockscout --verifier-url "$BLOCKSCOUT_API_URL"
    ```
+
+   Forge opens a local page in the browser. Connect the deployer account on Robinhood Chain there and approve each
+   transaction as the wallet shows it; the key stays in the wallet. With a Ledger, use `--ledger` in place of
+   `--browser` and confirm each transaction on the device.
 
    `--slow` sends each transaction only after the one before it has confirmed. `--verify` publishes the
    source of every deployed contract on the explorer.
