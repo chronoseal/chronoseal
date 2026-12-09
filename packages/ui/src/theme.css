@@ -139,6 +139,16 @@
   .rise {
     animation: cs-rise 700ms var(--ease) both;
   }
+  /* The living mark: the sealed core breathes while the call slips out through the opening. */
+  .logo-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cs-breathe 2.8s ease-in-out infinite;
+  }
+  .logo-beam {
+    stroke-dasharray: 10;
+    animation: cs-beam 2.8s var(--ease-wipe) infinite;
+  }
 }
 
 @keyframes cs-rise {
@@ -157,9 +167,18 @@
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes cs-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@keyframes cs-beam {
+  0% { stroke-dashoffset: 10; }
+  45%, 70% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -10; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .tape-enter, .unseal, .rise { animation: none; }
+  .live-dot, .tape-enter, .unseal, .rise, .logo-core, .logo-beam { animation: none; }
   .unseal { clip-path: inset(0 0 0 100%); }
 }
 
