@@ -41,3 +41,6 @@ python/dist/
 .next/
 .source/
 *.tsbuildinfo
+
+# hosting project link written by the Vercel CLI
+.vercel/

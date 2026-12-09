@@ -1,6 +1,7 @@
 "use client";
 import { Banner, Button } from "@chronoseal/ui";
 import { useEffect, useState } from "react";
+import { env, PREVIEW_WALLET_TEXT } from "@/lib/env";
 import { useHealth } from "@/lib/queries";
 import { ELIGIBILITY_TEXT } from "@/lib/site";
 
@@ -13,6 +14,12 @@ export function StaleBanner() {
   if (!behind && data.db && data.rpc) return null;
   if (!data.db || !data.rpc) return <Banner>Chain data is temporarily unavailable. Onchain records are unaffected.</Banner>;
   return <Banner>Chain data is delayed by about {lag ?? "—"} seconds.</Banner>;
+}
+
+/** Shown on every page of a hosted preview, so nobody takes the sample data for the live market. */
+export function PreviewBanner() {
+  if (!env.preview) return null;
+  return <Banner>Preview with sample data. Nothing here is live. {PREVIEW_WALLET_TEXT}</Banner>;
 }
 
 const COOKIE = "cs_notice";

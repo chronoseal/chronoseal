@@ -16,7 +16,14 @@ export const env = {
   /** Error reporting from browsers; off when empty. */
   sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN ?? "",
   sentryEnvironment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "production",
+  /**
+   * Hosted preview with sample data: the site serves the sample API at /v1 itself, shows a preview
+   * banner and switches every wallet action off, since the sample contract addresses are not real.
+   */
+  preview: process.env.NEXT_PUBLIC_PREVIEW === "1",
 } as const;
+
+export const PREVIEW_WALLET_TEXT = "Wallet actions are switched off in this preview.";
 
 export const explorer = {
   address: (a: string) => `${env.explorerUrl}/address/${a}`,

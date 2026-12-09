@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { customErrorName, robinhoodChain, type PreparedRequest } from "@chronoseal/chain";
 import type { Hex, PublicClient, TransactionReceipt } from "viem";
 import { useAccount, usePublicClient, useSwitchChain, useWalletClient } from "wagmi";
+import { env, PREVIEW_WALLET_TEXT } from "./env";
 
 /** Plain-language reasons for the contracts' custom errors. */
 export const ERROR_TEXT: Record<string, string> = {
@@ -50,6 +51,11 @@ export function useTx() {
 
   const run = useCallback(
     async (prepare: (client: PublicClient, account: `0x${string}`) => Promise<PreparedRequest>): Promise<TransactionReceipt | null> => {
+      if (env.preview) {
+        setError(PREVIEW_WALLET_TEXT);
+        setStatus("error");
+        return null;
+      }
       if (!address || !publicClient) return null;
       setError(null);
       setHash(null);
