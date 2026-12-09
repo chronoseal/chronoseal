@@ -2,11 +2,19 @@
 import Link from "next/link";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Button, buttonClass } from "@chronoseal/ui";
+import { env, PREVIEW_WALLET_TEXT } from "@/lib/env";
 import { useSession } from "@/lib/session";
 
 /** Header control: connect, then sign in, then a link to the app. Wallet details open the wallet's own menu. */
 export function WalletButton() {
   const session = useSession();
+  if (env.preview) {
+    return (
+      <Button variant="secondary" size="sm" disabled title={PREVIEW_WALLET_TEXT}>
+        Wallet off in preview
+      </Button>
+    );
+  }
   return (
     <ConnectButton.Custom>
       {({ account, chain, mounted, openConnectModal, openAccountModal, openChainModal }) => {
