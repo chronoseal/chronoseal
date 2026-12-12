@@ -1,3 +1,5 @@
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 /** Public object storage for metadata JSON and record exports. */
@@ -14,6 +16,39 @@ export class MemoryStore implements ObjectStore {
   }
   publicUrl(key: string) {
     return `${this.base}/${key}`;
+  }
+}
+
+/**
+ * Files in a local folder, for a single server whose web server publishes that folder.
+ * Each write goes to a temporary name first, so a reader never sees half a file.
+ */
+export class DiskStore implements ObjectStore {
+  private readonly root: string;
+  constructor(
+    root: string,
+    private readonly base: string,
+  ) {
+    this.root = resolve(root);
+  }
+  private pathOf(key: string) {
+    const p = resolve(this.root, key);
+    if (!/^[a-z0-9][a-z0-9._/-]*$/i.test(key) || key.includes("..") || !p.startsWith(this.root + sep)) {
+      throw new Error(`invalid object key: ${key}`);
+    }
+    return p;
+  }
+  /** The web server sets the content type from the file extension. */
+  async put(key: string, body: Buffer | string, _contentType?: string) {
+    const p = this.pathOf(key);
+    await mkdir(dirname(p), { recursive: true });
+    const tmp = join(dirname(p), `.${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`);
+    await writeFile(tmp, body);
+    await rename(tmp, p);
+  }
+  publicUrl(key: string) {
+    this.pathOf(key);
+    return `${this.base.replace(/\/$/, "")}/${key}`;
   }
 }
 

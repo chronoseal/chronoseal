@@ -76,6 +76,14 @@ describe("configuration", () => {
     expect(c.INDEXER_MAX_RANGE).toBe(2000);
     expect(() => loadConfig({ DATABASE_URL: "x", RPC_HTTP_URL_PRIMARY: "https://rpc.example", KEEPER_PRIVATE_KEY: "0x12" })).toThrow(/KEEPER_PRIVATE_KEY/);
   });
+
+  it("treats empty values as not set", () => {
+    const c = loadConfig({ DATABASE_URL: "postgres://x", RPC_HTTP_URL_PRIMARY: "https://rpc.example", RPC_HTTP_URL_SECONDARY: "", KEEPER_PRIVATE_KEY: "", SENTRY_DSN: "", WEBHOOK_SECRET_KEK: "", LOG_LEVEL: "" });
+    expect(c.RPC_HTTP_URL_SECONDARY).toBeUndefined();
+    expect(c.KEEPER_PRIVATE_KEY).toBeUndefined();
+    expect(c.SENTRY_DSN).toBeUndefined();
+    expect(c.LOG_LEVEL).toBe("info");
+  });
 });
 
 // Needs network access to drand. CI sets NETWORK_TESTS=1.

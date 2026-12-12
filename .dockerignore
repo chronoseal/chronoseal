@@ -1,0 +1,19 @@
+# Only what the images build from goes to the Docker daemon.
+.git
+**/node_modules
+**/dist
+**/.next
+**/.source
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.vercel
+.local
+python
+packages/contracts/out
+packages/contracts/cache
+packages/contracts/broadcast
+deploy/.env

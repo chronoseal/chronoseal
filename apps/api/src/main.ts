@@ -7,7 +7,7 @@ import { captureError, flushMonitoring, initMonitoring } from "@chronoseal/monit
 import { buildApp } from "./app.js";
 import { loadConfig, settingsFrom } from "./config.js";
 import { MemoryKv, RedisKv, type Kv } from "./lib/kv.js";
-import { MemoryStore, R2Store, type ObjectStore } from "./lib/store.js";
+import { DiskStore, MemoryStore, R2Store, type ObjectStore } from "./lib/store.js";
 
 const REDACT = ["req.headers.authorization", "req.headers.cookie", "res.headers['set-cookie']", "*.signature", "*.ciphertext", "*.secret", "*.token"];
 
@@ -32,8 +32,10 @@ async function main() {
   let store: ObjectStore;
   if (cfg.R2_ACCOUNT_ID && cfg.R2_ACCESS_KEY_ID && cfg.R2_SECRET_ACCESS_KEY && cfg.R2_PUBLIC_BASE_URL) {
     store = new R2Store({ accountId: cfg.R2_ACCOUNT_ID, accessKeyId: cfg.R2_ACCESS_KEY_ID, secretAccessKey: cfg.R2_SECRET_ACCESS_KEY }, cfg.R2_PUBLIC_BUCKET, cfg.R2_PUBLIC_BASE_URL);
+  } else if (cfg.ASSETS_DIR) {
+    store = new DiskStore(cfg.ASSETS_DIR, cfg.ASSETS_BASE_URL ?? `${cfg.APP_URL.replace(/\/$/, "")}/assets`);
   } else {
-    log.warn("R2 is not configured; metadata and exports are kept in memory");
+    log.warn("Neither R2 nor ASSETS_DIR is configured; metadata and exports are kept in memory");
     store = new MemoryStore(`${cfg.APP_URL.replace(/\/$/, "")}/assets`);
   }
 
