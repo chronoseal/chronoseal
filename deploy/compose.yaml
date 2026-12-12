@@ -1,0 +1,154 @@
+# Chronoseal on one server: Postgres, Redis, the API, the worker, the website and Caddy for HTTPS.
+# Settings come from deploy/.env (see deploy/.env.example and deploy/README.md).
+name: chronoseal
+
+x-services: &services
+  image: chronoseal-services
+  # Built once by the migrate service; the API and worker reuse it.
+  pull_policy: never
+  restart: unless-stopped
+  logging: &logging
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-chain: &chain
+  DATABASE_URL: postgres://chronoseal:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@postgres:5432/chronoseal
+  RPC_HTTP_URL_PRIMARY: ${RPC_HTTP_URL_PRIMARY:-https://rpc.mainnet.chain.robinhood.com}
+  RPC_HTTP_URL_SECONDARY: ${RPC_HTTP_URL_SECONDARY:-}
+  DEPLOYMENT_FILE: deployments/4663.json
+  WEBHOOK_SECRET_KEK: ${WEBHOOK_SECRET_KEK:?run deploy/init-env.sh first}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chronoseal
+      POSTGRES_DB: chronoseal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "chronoseal", "-d", "chronoseal"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  migrate:
+    <<: *services
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: services
+    pull_policy: build
+    restart: "no"
+    command: ["node", "packages/db/dist/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://chronoseal:${POSTGRES_PASSWORD}@postgres:5432/chronoseal
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *services
+    command: ["node", "apps/api/dist/main.js"]
+    environment:
+      <<: *chain
+      PORT: "4000"
+      REDIS_URL: redis://redis:6379
+      APP_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
+      APP_DOMAIN: ${DOMAIN}
+      CORS_ORIGINS: https://${DOMAIN}
+      SESSION_PEPPER: ${SESSION_PEPPER:?run deploy/init-env.sh first}
+      IP_HASH_KEY: ${IP_HASH_KEY:?run deploy/init-env.sh first}
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+      ASSETS_DIR: /data/assets
+      SENTRY_ENVIRONMENT: production
+    volumes:
+      - assets:/data/assets
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *services
+    command: ["node", "apps/worker/dist/main.js"]
+    environment:
+      <<: *chain
+      # Optional. Empty leaves the keepers off; the indexer and statistics still run.
+      KEEPER_PRIVATE_KEY: ${KEEPER_PRIVATE_KEY:-}
+      SENTRY_ENVIRONMENT: production
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/v1
+        NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL:-https://rpc.mainnet.chain.robinhood.com}
+        NEXT_PUBLIC_EXPLORER_URL: ${NEXT_PUBLIC_EXPLORER_URL:-https://robinhoodchain.blockscout.com}
+        NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
+        NEXT_PUBLIC_SEQUENCER_UPTIME_FEED: ${NEXT_PUBLIC_SEQUENCER_UPTIME_FEED:-}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_SECURITY_EMAIL: ${NEXT_PUBLIC_SECURITY_EMAIL:-}
+        NEXT_PUBLIC_X_HANDLE: ${NEXT_PUBLIC_X_HANDLE:-}
+        NEXT_PUBLIC_GITHUB_URL: ${NEXT_PUBLIC_GITHUB_URL:-https://github.com/chronoseal/chronoseal}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: production
+    image: chronoseal-web
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000/v1
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    depends_on:
+      - api
+    logging: *logging
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - assets:/srv/assets:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+    logging: *logging
+
+volumes:
+  pgdata:
+  assets:
+  caddy_data:
+  caddy_config:

@@ -121,6 +121,10 @@ holds a key that can read calls. Docs live in `apps/web/content/docs` as MDX.
 After changing scoring or encoding code in `packages/core`, regenerate the fixtures with `pnpm fixtures`
 and make sure the contract tests still pass. CI fails if the committed fixtures are out of date.
 
+## Hosting
+
+To run everything on one server with HTTPS, see [deploy/README.md](deploy/README.md).
+
 ## Contributor setup
 
 Every commit comes from the project's dev account, is signed, and is dated in UTC.

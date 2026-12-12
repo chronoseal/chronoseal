@@ -35,7 +35,8 @@ export type WorkerConfig = z.infer<typeof schema>;
 
 /** Parses and validates the worker environment. Throws with every problem listed. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
-  const r = schema.safeParse(env);
+  // An empty value means "not set", as .env.example describes.
+  const r = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, v]) => v !== "")));
   if (!r.success) {
     throw new Error(`Invalid worker configuration:\n${r.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")}`);
   }

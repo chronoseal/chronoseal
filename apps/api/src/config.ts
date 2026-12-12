@@ -25,6 +25,9 @@ const schema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   R2_PUBLIC_BUCKET: z.string().default("chronoseal-public"),
   R2_PUBLIC_BASE_URL: z.string().url().optional(),
+  /** Without R2: a folder that the web server publishes at ASSETS_BASE_URL (default APP_URL/assets). */
+  ASSETS_DIR: z.string().optional(),
+  ASSETS_BASE_URL: z.string().url().optional(),
   EXPLORER_URL: z.string().url().default("https://robinhoodchain.blockscout.com"),
   DRAND_CHAIN_HASH: z.string().default("52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"),
   STALE_AFTER_MS: z.coerce.number().int().positive().default(60_000),
@@ -37,7 +40,8 @@ export type ApiConfig = z.infer<typeof schema>;
 
 /** Parses and validates the API environment. Throws with every problem listed. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
-  const r = schema.safeParse(env);
+  // An empty value means "not set", as .env.example describes.
+  const r = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, v]) => v !== "")));
   if (!r.success) {
     throw new Error(`Invalid API configuration:\n${r.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")}`);
   }
