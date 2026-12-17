@@ -1,0 +1,25 @@
+# For a server that runs only the API and worker, with the website hosted elsewhere.
+# Selected with CADDYFILE=Caddyfile.api in deploy/.env. DOMAIN is the API's own domain.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The API, including its event streams.
+	handle /v1/* {
+		reverse_proxy api:4000
+	}
+
+	# Metadata documents and record exports written by the API.
+	handle_path /assets/* {
+		root * /srv/assets
+		header Cache-Control "public, max-age=300"
+		header X-Content-Type-Options nosniff
+		header Access-Control-Allow-Origin *
+		file_server {
+			hide .*
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}

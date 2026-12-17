@@ -72,14 +72,16 @@ services:
       <<: *chain
       PORT: "4000"
       REDIS_URL: redis://redis:6379
-      APP_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
-      APP_DOMAIN: ${DOMAIN}
-      CORS_ORIGINS: https://${DOMAIN}
+      # The website's address: SITE_DOMAIN when the website is hosted elsewhere, else DOMAIN.
+      APP_URL: https://${SITE_DOMAIN:-${DOMAIN:?set DOMAIN in deploy/.env}}
+      APP_DOMAIN: ${SITE_DOMAIN:-${DOMAIN}}
+      CORS_ORIGINS: https://${SITE_DOMAIN:-${DOMAIN}}
       SESSION_PEPPER: ${SESSION_PEPPER:?run deploy/init-env.sh first}
       IP_HASH_KEY: ${IP_HASH_KEY:?run deploy/init-env.sh first}
       COOKIE_SECURE: "true"
       TRUST_PROXY: "true"
       ASSETS_DIR: /data/assets
+      ASSETS_BASE_URL: https://${DOMAIN}/assets
       SENTRY_ENVIRONMENT: production
     volumes:
       - assets:/data/assets
@@ -102,6 +104,8 @@ services:
         condition: service_completed_successfully
 
   web:
+    # Left out when COMPOSE_PROFILES in deploy/.env does not include web (website hosted elsewhere).
+    profiles: [web]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -138,13 +142,16 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - assets:/srv/assets:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - web
-      - api
+      web:
+        condition: service_started
+        required: false
+      api:
+        condition: service_started
     logging: *logging
 
 volumes:

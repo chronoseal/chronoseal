@@ -38,6 +38,22 @@ sh deploy/update.sh                # builds and starts everything (the first bui
 `deploy/.env` holds the generated keys and stays on the server. Keep a copy somewhere safe;
 losing `WEBHOOK_SECRET_KEK` makes stored webhook secrets unreadable.
 
+## Website hosted elsewhere
+
+The website can run on a static or Next.js host while this server runs only the API, worker,
+database and Redis on a subdomain. In `deploy/.env`:
+
+```sh
+DOMAIN=api.example.org          # this server; its DNS A record points here
+SITE_DOMAIN=example.org         # where the website is
+COMPOSE_PROFILES=               # empty: no website on this server
+CADDYFILE=Caddyfile.api         # serve /v1 and /assets only
+```
+
+Build the website with `NEXT_PUBLIC_API_URL` and `API_INTERNAL_URL` set to `https://api.example.org/v1`
+and `NEXT_PUBLIC_APP_URL` to `https://example.org`. Sign-in cookies work because both addresses are
+on the same site.
+
 ## Updating
 
 ```sh
