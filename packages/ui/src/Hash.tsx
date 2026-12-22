@@ -17,15 +17,15 @@ export function Hash({ value, href, full, className, label }: { value: string; h
     }
   };
   return (
-    <span className={cn("group inline-flex items-center gap-1 t-data", className)}>
+    <span className={cn("group inline-flex items-center gap-0.5 t-data", className)}>
       <span title={value} className={full ? "break-all" : undefined}>
         {full ? value : shortHash(value)}
       </span>
-      <button type="button" onClick={copy} aria-label={`Copy ${label ?? "value"}`} className="text-ink-3 opacity-60 hover:text-ink group-hover:opacity-100 focus-visible:opacity-100">
+      <button type="button" onClick={copy} aria-label={`Copy ${label ?? "value"}`} className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded text-ink-3 hover:text-ink">
         {copied ? <Check size={14} strokeWidth={1.5} /> : <Copy size={14} strokeWidth={1.5} />}
       </button>
       {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open in block explorer" className="text-ink-3 hover:text-ink">
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open in block explorer" className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded text-ink-3 hover:text-ink">
           <ExternalLink size={14} strokeWidth={1.5} />
         </a>
       ) : null}

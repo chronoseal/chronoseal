@@ -9,7 +9,7 @@
   --paper-sunken: #eceff4;   /* wells, code, skeletons */
   --ink: #141a2b;
   --ink-2: #4b5468;
-  --ink-3: #848ca0;
+  --ink-3: #636a79;
   --rule: #e2e6ee;
   --rule-strong: #c7cdd9;
   --signal: #2f5bff;         /* actions, focus, links */
@@ -18,11 +18,11 @@
   --on-signal: #ffffff;
   --dawn: #ff9f1c;           /* opened, revealed, the horizon */
   --dawn-soft: #fff3e0;
-  --positive: #0f8f5f;
+  --positive: #0d7a51;
   --positive-soft: #e3f6ee;
-  --negative: #d63b48;
+  --negative: #c13541;
   --negative-soft: #fdecee;
-  --caution: #a86a00;
+  --caution: #955e00;
   --caution-bg: #fff4dc;
   --hover: #eef1f6;
   --selection: #d6e0ff;
@@ -53,7 +53,7 @@
   --paper-sunken: #080c18;
   --ink: #eef2ff;
   --ink-2: #a5aec8;
-  --ink-3: #6f7894;
+  --ink-3: #7c849d;
   --rule: #1f2847;
   --rule-strong: #34406a;
   --signal: #6d8bff;

@@ -193,10 +193,10 @@ export function CommandPalette() {
     <Dialog.Root open={open} onOpenChange={(o) => (setOpen(o), o || setQ(""))}>
       <Dialog.Trigger
         className="flex h-9 items-center gap-2 rounded-md border border-rule bg-paper-raised pl-2.5 pr-1.5 text-[13.5px] text-ink-3 hover:border-rule-strong hover:text-ink-2 max-sm:w-9 max-sm:justify-center max-sm:px-0"
-        aria-label="Search"
+        aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
       >
-        <Search size={15} strokeWidth={1.75} />
-        <span className="hidden pr-6 sm:inline">Search</span>
+        <Search size={15} strokeWidth={1.75} aria-hidden />
+        <span className="max-sm:sr-only sm:pr-6">Search</span>
         <kbd className="hidden rounded-[5px] border border-rule bg-paper-sunken px-1.5 py-px font-sans text-[11.5px] text-ink-3 sm:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>

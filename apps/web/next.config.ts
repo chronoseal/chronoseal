@@ -46,6 +46,8 @@ const csp = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Page titles and descriptions go in the <head> for every visitor, not streamed in later.
+  htmlLimitedBots: /.*/,
   transpilePackages: ["@chronoseal/ui", "@chronoseal/core"],
   // Server-side error reporting stays a plain Node dependency, outside the bundles.
   serverExternalPackages: ["@chronoseal/monitoring", "@sentry/node"],
@@ -68,7 +70,9 @@ const config: NextConfig = {
           { source: "/assets/:path*", destination: `${apiProxy}/assets/:path*` },
         ]
       : [];
-    return { beforeFiles: forward, afterFiles: [], fallback: [] };
+    // Phones and crawlers ask for the home-screen icon at this fixed address.
+    const icons = [{ source: "/apple-touch-icon.png", destination: "/apple-icon" }, { source: "/apple-touch-icon-precomposed.png", destination: "/apple-icon" }];
+    return { beforeFiles: forward, afterFiles: icons, fallback: [] };
   },
   async headers() {
     return [

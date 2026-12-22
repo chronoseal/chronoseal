@@ -146,14 +146,15 @@
     animation: cs-breathe 2.8s ease-in-out infinite;
   }
   .logo-beam {
-    stroke-dasharray: 10;
+    transform-box: fill-box;
     animation: cs-beam 2.8s var(--ease-wipe) infinite;
   }
 }
 
+/* Movement only: the text is visible from the first frame, so it counts as painted straight away. */
 @keyframes cs-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(12px); }
+  to { transform: none; }
 }
 @keyframes cs-pulse {
   0%, 100% { opacity: 1; }
@@ -171,10 +172,11 @@
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.18); }
 }
+/* Movement and fading only, so the browser can run it without repainting the page. */
 @keyframes cs-beam {
-  0% { stroke-dashoffset: 10; }
-  45%, 70% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -10; }
+  0% { opacity: 0; transform: translateX(-35%); }
+  45%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(35%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
