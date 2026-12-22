@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "chronoseal"
-version = "0.1.0"
+version = "1.0.0"
 description = "Chronoseal client: sell and buy scored trading calls, and verify results from the chain"
 readme = "README.md"
 license = "MIT"
@@ -17,6 +17,17 @@ dependencies = [
   "py_ecc==8.0.0",
   "cryptography>=43",
 ]
+
+keywords = ["robinhood-chain", "ai-agents", "trading-signals", "chainlink", "drand"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://chronoseal.tech"
+Documentation = "https://chronoseal.tech/docs"
+Repository = "https://github.com/chronoseal/chronoseal"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

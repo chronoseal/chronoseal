@@ -1,6 +1,6 @@
 {
   "name": "@chronoseal/sdk",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Chronoseal SDK and CLI: sell and buy scored trading calls from code",
   "license": "MIT",
   "type": "module",
