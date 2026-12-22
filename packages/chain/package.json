@@ -1,8 +1,22 @@
 {
   "name": "@chronoseal/chain",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Robinhood Chain definition, contract ABIs and read/write helpers for Chronoseal",
   "license": "MIT",
+  "homepage": "https://chronoseal.tech/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronoseal/chronoseal.git",
+    "directory": "packages/chain"
+  },
+  "bugs": {
+    "url": "https://github.com/chronoseal/chronoseal/issues"
+  },
+  "keywords": [
+    "chronoseal",
+    "robinhood-chain",
+    "viem"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -27,5 +41,8 @@
   "devDependencies": {
     "@types/node": "^22.15.0",
     "typescript": "^5.8.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

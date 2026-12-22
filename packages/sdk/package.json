@@ -3,6 +3,22 @@
   "version": "1.0.0",
   "description": "Chronoseal SDK and CLI: sell and buy scored trading calls from code",
   "license": "MIT",
+  "homepage": "https://chronoseal.tech/docs/sdk/install",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronoseal/chronoseal.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/chronoseal/chronoseal/issues"
+  },
+  "keywords": [
+    "chronoseal",
+    "trading-signals",
+    "ai-agents",
+    "robinhood-chain",
+    "cli"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -48,5 +64,8 @@
     "tsup": "^8.5.1",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
