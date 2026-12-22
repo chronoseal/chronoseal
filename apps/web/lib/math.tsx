@@ -4,5 +4,6 @@ import katex from "katex";
 export function Formula({ tex, block = true, label }: { tex: string; block?: boolean; label: string }) {
   const html = katex.renderToString(tex, { displayMode: block, throwOnError: true, output: "htmlAndMathml" });
   const Tag = block ? "div" : "span";
-  return <Tag className={block ? "my-6 overflow-x-auto" : undefined} aria-label={label} dangerouslySetInnerHTML={{ __html: html }} />;
+  // role="img" lets the plain-language label stand for the whole formula.
+  return <Tag role="img" className={block ? "my-6 overflow-x-auto" : undefined} aria-label={label} dangerouslySetInnerHTML={{ __html: html }} />;
 }

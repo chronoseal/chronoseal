@@ -1,10 +1,9 @@
 "use client";
-import { useIdentityToken, usePrivy } from "@privy-io/react-auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccount } from "wagmi";
 import { ApiRequestError, apiAuth } from "./api";
-import { walletsEnabled } from "./wallet";
+import { loginStore, useLoginState } from "./login-store";
 
 export interface Me {
   address: string;
@@ -32,26 +31,6 @@ interface SessionState {
 
 const Ctx = createContext<SessionState | null>(null);
 
-interface Login {
-  ready: boolean;
-  authenticated: boolean;
-  identityToken: string | null;
-  login: () => void;
-  connectWallet: () => void;
-  logout: () => Promise<void>;
-}
-
-const noLogin: Login = { ready: true, authenticated: false, identityToken: null, login: () => {}, connectWallet: () => {}, logout: async () => {} };
-
-// walletsEnabled is fixed at build time, so the same hooks run on every render.
-const useLogin: () => Login = walletsEnabled
-  ? () => {
-      const p = usePrivy();
-      const { identityToken } = useIdentityToken();
-      return { ready: p.ready, authenticated: p.authenticated, identityToken, login: () => p.login(), connectWallet: () => p.connectWallet(), logout: p.logout };
-    }
-  : () => noLogin;
-
 export type SessionStep = "none" | "connect" | "wait" | "start" | "ready" | "failed";
 
 /** What the session layer should do next for the wallet that is connected now. */
@@ -71,7 +50,7 @@ const TOKEN_WAIT_MS = 15_000;
 export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const { address, isConnected } = useAccount();
-  const login = useLogin();
+  const login = useLoginState();
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const tried = useRef<string | null>(null);
@@ -122,9 +101,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const connect = useCallback(() => {
     setError(null);
-    if (login.authenticated) login.connectWallet();
-    else login.login();
-  }, [login]);
+    loginStore.login();
+  }, []);
 
   const disconnect = useCallback(async () => {
     try {
@@ -136,8 +114,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     qc.removeQueries({ queryKey: ["my"] });
     tried.current = null;
     setError(null);
-    await login.logout();
-  }, [qc, login]);
+    await loginStore.logout();
+  }, [qc]);
 
   const retry = useCallback(() => {
     tried.current = null;

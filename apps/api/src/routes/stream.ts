@@ -24,7 +24,8 @@ const PUBLIC_TYPES: Record<string, string> = {
 };
 
 const STATUS = ["NONE", "COMMITTED", "RESOLVED", "VOID", "UNREVEALED"];
-export const MAX_STREAMS_PER_IP = 5;
+/** Open streams per client. Generous, because proxies and tunnels can hold a closed tab's stream for a minute or two. */
+export const MAX_STREAMS_PER_IP = 20;
 
 /** Maps an archived chain event to its public stream event. */
 export function toStreamEvent(e: { eventName: string; args: Record<string, unknown>; txHash: string; logIndex: number; blockNumber: bigint; blockTime: Date; finality: string }): StreamEvent | undefined {

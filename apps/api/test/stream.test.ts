@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { request, type IncomingMessage } from "node:http";
 import { chainEvents } from "@chronoseal/db";
 import { hex, makeApi, seed, signIn, wallet, type Seed, type TestApi } from "./helpers.js";
-import { toStreamEvent } from "../src/routes/stream.js";
+import { MAX_STREAMS_PER_IP, toStreamEvent } from "../src/routes/stream.js";
 
 let t: TestApi;
 let s: Seed;
@@ -93,9 +93,9 @@ describe("server-sent events", () => {
     expect(r.text).not.toContain('"callId":"130"');
   });
 
-  it("refuses a sixth concurrent stream from one client", async () => {
+  it("refuses one stream more than the limit from one client", async () => {
     const open: { destroy(): void }[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < MAX_STREAMS_PER_IP; i++) {
       await new Promise<void>((ok) => {
         const req = request(`${base}/v1/stream/public`, (res) => {
           expect(res.statusCode).toBe(200);

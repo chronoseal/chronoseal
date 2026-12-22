@@ -23,7 +23,8 @@ export function isLegalSlug(s: string): s is LegalSlug {
 
 /** Parses a small `key: value` front matter block followed by Markdown. Content is repository text only. */
 export function parseLegal(slug: LegalSlug, source: string): LegalDoc {
-  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source);
+  // Windows checkouts may turn line endings into CRLF; the format is the same either way.
+  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.replace(/\r\n/g, "\n"));
   if (!m) throw new Error(`content/legal/${slug}.md has no front matter`);
   const meta = Object.fromEntries(
     m[1]!.split("\n").map((l) => {

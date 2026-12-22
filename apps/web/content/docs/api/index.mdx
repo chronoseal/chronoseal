@@ -51,7 +51,8 @@ signed identity token, confirms the address is a wallet it lists, and sets the s
 | Requests | Limit |
 |---|---|
 | Public reads | 300 per minute per client |
-| Signed-in reads | 600 per minute per address |
+| Reads with a session | 600 per minute per address |
+| Live streams | 20 open at once per client |
 | Auth nonce / verify / Privy | 20 / 10 / 10 per minute per client |
 | Deliveries | 120 requests per minute per seller |
 | Channel export | 10 per hour per client |

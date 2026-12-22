@@ -5,6 +5,7 @@ import { useAccount, useSwitchChain } from "wagmi";
 import { robinhoodChain } from "@chronoseal/chain";
 import { Button, buttonClass } from "@chronoseal/ui";
 import { PREVIEW_WALLET_TEXT, env, explorer } from "@/lib/env";
+import { useLoginState } from "@/lib/login-store";
 import { useSession } from "@/lib/session";
 import { walletsEnabled } from "@/lib/wallet";
 
@@ -35,7 +36,16 @@ function Connected() {
   const { address, isConnected, chainId } = useAccount();
   const { switchChain, isPending } = useSwitchChain();
   const session = useSession();
+  const login = useLoginState();
   if (!mounted) return <span className="inline-block h-9 w-[132px]" aria-hidden />;
+  if (!isConnected && login.wanted && !login.ready) {
+    // The wallet window's code is loading, or a returning visitor's wallet is reconnecting.
+    return (
+      <Button variant="secondary" size="sm" disabled>
+        Connecting…
+      </Button>
+    );
+  }
   if (!isConnected || !address || session.step === "connect") {
     return (
       <Button variant="primary" size="sm" onClick={session.connect}>
@@ -88,7 +98,7 @@ function WalletMenu({ address, onDisconnect }: { address: string; onDisconnect: 
         aria-expanded={open}
         aria-haspopup="menu"
         className="flex h-9 items-center gap-2 rounded-pill border border-rule bg-paper-raised pl-1.5 pr-3 t-data-s hover:bg-hover"
-        aria-label={`Wallet ${address}`}
+        aria-label={`${shortAddress(address)} wallet menu`}
       >
         <span aria-hidden className="h-6 w-6 rounded-pill" style={{ background: `conic-gradient(from ${parseInt(address.slice(2, 6), 16) % 360}deg, #2f5bff, #8a63f2, #ff9f1c, #2f5bff)` }} />
         {shortAddress(address)}

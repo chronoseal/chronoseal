@@ -1,17 +1,23 @@
 "use client";
-import { PrivyProvider, type PrivyClientConfig } from "@privy-io/react-auth";
-import { createConfig } from "@privy-io/wagmi";
+import type { PrivyClientConfig } from "@privy-io/react-auth";
 import { robinhoodChain } from "@chronoseal/chain";
-import { useEffect, useState, type ReactNode } from "react";
-import { http } from "wagmi";
+import { lazy, Suspense, useEffect } from "react";
+import { createConfig, http } from "wagmi";
 import { env } from "./env";
+import { hasPrivySession, loginStore, useLoginState } from "./login-store";
 
 /** Wallet connection runs through Privy; without an app ID the site keeps working read-only. */
 export const walletsEnabled = env.privyAppId !== "" && !env.preview;
 
+/**
+ * The site's one wagmi config. Privy adds the wallet it connects as a connector, so there are none
+ * here and no wallet discovery of wagmi's own (the same settings Privy's createConfig uses).
+ */
 export const wagmiConfig = createConfig({
   chains: [robinhoodChain],
   transports: { [robinhoodChain.id]: http(env.rpcUrl) },
+  connectors: [],
+  multiInjectedProviderDiscovery: false,
   ssr: true,
 });
 
@@ -36,19 +42,23 @@ export function privyConfig(dark: boolean): PrivyClientConfig {
   };
 }
 
-/** Privy's wallet window, styled to follow the site's light or dark theme. Wraps the query and wagmi providers. */
-export function WalletProvider({ children }: { children: ReactNode }) {
-  const [dark, setDark] = useState(false);
+const PrivyBridge = lazy(() => import("./privy-bridge"));
+
+/**
+ * Puts Privy on the page when it's needed: when someone chooses Connect wallet, or soon after load
+ * for a visitor who logged in before, so their wallet reconnects. Everyone else never downloads it.
+ */
+export function WalletLoader() {
+  const { wanted } = useLoginState();
   useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
-    const mo = new MutationObserver(() => setDark(document.documentElement.dataset.theme === "dark"));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => mo.disconnect();
+    if (!walletsEnabled || !hasPrivySession(window.localStorage)) return;
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+    idle(() => loginStore.load());
   }, []);
-  if (!walletsEnabled) return <>{children}</>;
+  if (!walletsEnabled || !wanted) return null;
   return (
-    <PrivyProvider appId={env.privyAppId} {...(env.privyClientId ? { clientId: env.privyClientId } : {})} config={privyConfig(dark)}>
-      {children}
-    </PrivyProvider>
+    <Suspense fallback={null}>
+      <PrivyBridge />
+    </Suspense>
   );
 }
