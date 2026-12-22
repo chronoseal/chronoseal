@@ -29,7 +29,7 @@ describe("hosted preview API", () => {
     expect(channels.data.length).toBeGreaterThan(0);
   });
 
-  it("ends the live stream and refuses sign-in in a preview", async () => {
+  it("ends the live stream and refuses wallet sessions in a preview", async () => {
     const GET = await route(true);
     expect(get(GET, "/v1/stream/public").status).toBe(204);
     expect(get(GET, "/v1/me").status).toBe(401);

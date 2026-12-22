@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseSiweMessage } from "viem/siwe";
 import { computeCommitment, encodePlaintext } from "@chronoseal/core";
 import { generateDeliverySecret, sealForSubscriber } from "@chronoseal/sdk";
 import { subscribeStep } from "@/components/wallet/SubscribeDialog";
 import { openDelivery } from "@/lib/inbox";
 import { deliveryPublicKey } from "@/lib/sealed";
-import { buildSignInMessage } from "@/lib/session";
+import { sessionStep } from "@/lib/session";
 import { nextSettleAction } from "@/lib/settle";
 import { explainTxError } from "@/lib/tx";
 
@@ -13,20 +12,23 @@ const callBook = "0x00000000000000000000000000000000000000c1" as const;
 const assetId = `0x${"11".repeat(32)}` as const;
 const salt = `0x${"22".repeat(32)}` as const;
 
-describe("sign-in message", () => {
-  it("carries the API's domain, uri, statement and chain", () => {
-    const now = new Date("2026-12-03T10:00:00Z");
-    const msg = buildSignInMessage({
-      address: "0x00000000000000000000000000000000000000aa",
-      chainId: 4663,
-      nonce: "abcdefgh12345678",
-      signIn: { domain: "app.chronoseal.test", uri: "https://app.chronoseal.test", statement: "Sign in to Chronoseal. This does not send a transaction or cost gas." },
-      now,
-    });
-    const m = parseSiweMessage(msg);
-    expect(m).toMatchObject({ domain: "app.chronoseal.test", uri: "https://app.chronoseal.test", chainId: 4663, nonce: "abcdefgh12345678", version: "1" });
-    expect(m.statement).toBe("Sign in to Chronoseal. This does not send a transaction or cost gas.");
-    expect(m.expirationTime!.getTime() - m.issuedAt!.getTime()).toBe(10 * 60_000);
+describe("wallet session", () => {
+  const base = { connected: true, loginReady: true, authenticated: true, hasToken: true, meLoaded: true, ready: false, failed: false };
+  it("starts a session right after the wallet logs in, with no extra step", () => {
+    expect(sessionStep(base)).toBe("start");
+  });
+  it("waits for the session lookup, Privy and its identity token", () => {
+    expect(sessionStep({ ...base, meLoaded: false })).toBe("wait");
+    expect(sessionStep({ ...base, loginReady: false })).toBe("wait");
+    expect(sessionStep({ ...base, hasToken: false })).toBe("wait");
+  });
+  it("asks to connect a wallet that is connected but not logged in", () => {
+    expect(sessionStep({ ...base, authenticated: false, hasToken: false })).toBe("connect");
+  });
+  it("keeps an existing session and reports failures", () => {
+    expect(sessionStep({ ...base, ready: true, authenticated: false })).toBe("ready");
+    expect(sessionStep({ ...base, failed: true })).toBe("failed");
+    expect(sessionStep({ ...base, connected: false })).toBe("none");
   });
 });
 

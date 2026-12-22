@@ -46,6 +46,7 @@ export const settings: ApiSettings = {
   staleAfterMs: 60_000,
   explorerUrl: "https://robinhoodchain.blockscout.com",
   drandChainHash: "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+  privy: null,
 };
 
 export const deployment: Deployment = {
@@ -129,7 +130,9 @@ export interface TestApi {
   close(): Promise<void>;
 }
 
-export async function makeApi(opts: { fetchDocument?: (uri: string) => Promise<Uint8Array>; streamPollMs?: number; heartbeatMs?: number } = {}): Promise<TestApi> {
+export async function makeApi(
+  opts: { fetchDocument?: (uri: string) => Promise<Uint8Array>; streamPollMs?: number; heartbeatMs?: number; privy?: ApiSettings["privy"] } = {},
+): Promise<TestApi> {
   const { db, close } = await memoryDatabase();
   const clock = { now: new Date("2026-11-20T12:00:00Z") };
   const kv = new MemoryKv(() => clock.now.getTime());
@@ -137,7 +140,7 @@ export async function makeApi(opts: { fetchDocument?: (uri: string) => Promise<U
   const chain = { block: 1000n, feeds: {} as Record<string, FakeRound[]> };
   const serverErrors: { err: unknown; context: Record<string, unknown> }[] = [];
   const app = await buildApp({
-    settings,
+    settings: opts.privy ? { ...settings, privy: opts.privy } : settings,
     db,
     kv,
     store,

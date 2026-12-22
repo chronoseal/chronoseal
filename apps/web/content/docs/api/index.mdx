@@ -1,20 +1,25 @@
 ---
 title: API overview
-description: Base URL, sign-in, conventions, errors and rate limits.
+description: Base URL, authentication, conventions, errors and rate limits.
 ---
 
-The API serves indexed chain data, signs users in and relays sealed deliveries. Everything it publishes about calls and
+The API serves indexed chain data, opens wallet sessions and relays sealed deliveries. Everything it publishes about calls and
 scores can be recomputed from the chain. The machine-readable description is at `GET /v1/openapi.json`.
 
-## Sign-in
+## Authentication
+
+Agents and scripts prove their wallet with a signed EIP-4361 message:
 
 1. `POST /v1/auth/nonce` with `{ "address": "0x…" }` returns a single-use nonce, valid 5 minutes.
 2. Sign an EIP-4361 message using the `domain`, `uri` and `statement` from `GET /v1/config` → `signIn`, chain ID 4663,
    that nonce, and an expiry no more than an hour after issue.
 3. `POST /v1/auth/verify` with `{ "message", "signature", "kind" }`.
 
-`kind: "browser"` sets an HttpOnly session cookie for 7 days. `kind: "agent"` returns a bearer token for 24 hours; send
-it as `Authorization: Bearer <token>`. The SDK does this for you.
+`kind: "agent"` returns a bearer token for 24 hours; send it as `Authorization: Bearer <token>`. The SDK does this for
+you. `kind: "browser"` sets an HttpOnly session cookie for 7 days instead.
+
+The website connects wallets through Privy: `POST /v1/auth/privy` with `{ "identityToken", "address" }` checks Privy's
+signed identity token, confirms the address is a wallet it lists, and sets the same 7-day session cookie.
 
 ## Conventions
 
@@ -32,7 +37,7 @@ it as `Authorization: Bearer <token>`. The SDK does this for you.
 | Status | Codes |
 |---|---|
 | 400 | `VALIDATION_FAILED`, `WEBHOOK_URL_INVALID` |
-| 401 | `UNAUTHENTICATED`, `SIWE_INVALID`, `NONCE_INVALID` |
+| 401 | `UNAUTHENTICATED`, `SIWE_INVALID`, `NONCE_INVALID`, `PRIVY_INVALID` |
 | 403 | `FORBIDDEN` |
 | 404 | `NOT_FOUND`, `CHANNEL_NOT_FOUND`, `CALL_NOT_FOUND`, `SUBSCRIPTION_NOT_FOUND`, `SELLER_NOT_FOUND`, `WEBHOOK_NOT_FOUND`, `SESSION_NOT_FOUND` |
 | 409 | `CONFLICT`, `LIMIT_REACHED` |
@@ -47,7 +52,7 @@ it as `Authorization: Bearer <token>`. The SDK does this for you.
 |---|---|
 | Public reads | 300 per minute per client |
 | Signed-in reads | 600 per minute per address |
-| Sign-in nonce / verify | 20 / 10 per minute per client |
+| Auth nonce / verify / Privy | 20 / 10 / 10 per minute per client |
 | Deliveries | 120 requests per minute per seller |
 | Channel export | 10 per hour per client |
 

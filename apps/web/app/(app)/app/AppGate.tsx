@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { useAccount } from "wagmi";
 import { Button, Skeleton, cn } from "@chronoseal/ui";
 import { useSession } from "@/lib/session";
+import { walletsEnabled } from "@/lib/wallet";
 
 const TABS = [
   ["/app", "Subscriptions"],
@@ -35,33 +35,45 @@ export function AppNav() {
   );
 }
 
-/** The app needs a connected wallet that has signed in as itself. */
+/** The app needs a connected wallet with a session as itself; connecting starts the session. */
 export function AppGate({ children }: { children: ReactNode }) {
-  const { isConnected, address } = useAccount();
-  const { openConnectModal } = useConnectModal();
+  const { isConnected } = useAccount();
   const s = useSession();
-  if (!isConnected) {
+  if (!walletsEnabled) {
     return (
-      <Gate title="Connect your wallet">
-        <p className="t-body text-ink-2 measure">Your subscriptions, calls and channels are tied to your wallet address.</p>
-        <Button onClick={openConnectModal}>Connect wallet</Button>
+      <Gate title="Wallet unavailable">
+        <p className="t-body text-ink-2 measure">Wallet connection isn't set up on this site yet.</p>
       </Gate>
     );
   }
-  if (s.loading) return <Skeleton rows={4} />;
+  if (!isConnected || s.step === "connect") {
+    return (
+      <Gate title="Connect your wallet">
+        <p className="t-body text-ink-2 measure">Your subscriptions, calls and channels are tied to your wallet address. Connecting doesn't send a transaction or cost gas.</p>
+        <Button onClick={s.connect}>Connect wallet</Button>
+      </Gate>
+    );
+  }
+  if (s.error) {
+    return (
+      <Gate title="Couldn't confirm your wallet">
+        <p className="t-body text-ink-2 measure" role="alert">
+          {s.error}
+        </p>
+        <span className="flex gap-3">
+          <Button onClick={s.retry}>Try again</Button>
+          <Button variant="secondary" onClick={() => void s.disconnect()}>
+            Disconnect
+          </Button>
+        </span>
+      </Gate>
+    );
+  }
   if (!s.ready) {
     return (
-      <Gate title={s.me ? "Sign in as this wallet" : "Sign in"}>
-        <p className="t-body text-ink-2 measure">
-          {s.me
-            ? `You're signed in as ${s.me.address.slice(0, 6)}…${s.me.address.slice(-4)} but connected as ${address?.slice(0, 6)}…${address?.slice(-4)}.`
-            : "Sign a message to prove this wallet is yours. It doesn't send a transaction or cost gas."}
-        </p>
-        <Button onClick={() => void s.signIn()} disabled={s.signingIn}>
-          {s.signingIn ? "Check your wallet…" : "Sign in"}
-        </Button>
-        {s.error ? <p className="t-body-s text-negative" role="alert">{s.error}</p> : null}
-      </Gate>
+      <div role="status" aria-label="Confirming your wallet">
+        <Skeleton rows={4} />
+      </div>
     );
   }
   return <>{children}</>;

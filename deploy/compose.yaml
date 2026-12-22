@@ -82,6 +82,8 @@ services:
       TRUST_PROXY: "true"
       ASSETS_DIR: /data/assets
       ASSETS_BASE_URL: https://${DOMAIN}/assets
+      PRIVY_APP_ID: ${PRIVY_APP_ID:-}
+      PRIVY_VERIFICATION_KEY: ${PRIVY_VERIFICATION_KEY:-}
       SENTRY_ENVIRONMENT: production
     volumes:
       - assets:/data/assets
@@ -115,6 +117,8 @@ services:
         NEXT_PUBLIC_APP_URL: https://${DOMAIN}
         NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL:-https://rpc.mainnet.chain.robinhood.com}
         NEXT_PUBLIC_EXPLORER_URL: ${NEXT_PUBLIC_EXPLORER_URL:-https://robinhoodchain.blockscout.com}
+        NEXT_PUBLIC_PRIVY_APP_ID: ${NEXT_PUBLIC_PRIVY_APP_ID:-}
+        NEXT_PUBLIC_PRIVY_CLIENT_ID: ${NEXT_PUBLIC_PRIVY_CLIENT_ID:-}
         NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
         NEXT_PUBLIC_SEQUENCER_UPTIME_FEED: ${NEXT_PUBLIC_SEQUENCER_UPTIME_FEED:-}
         NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}

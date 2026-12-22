@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../src/config.js";
+import { loadConfig, settingsFrom } from "../src/config.js";
 
 const key = "ab".repeat(32);
 const required = {
@@ -28,5 +28,12 @@ describe("configuration", () => {
 
   it("still rejects a value that is set but wrong", () => {
     expect(() => loadConfig({ ...required, SENTRY_DSN: "not a url" })).toThrow(/SENTRY_DSN/);
+  });
+
+  it("turns Privy login on only with both settings, and reads a one-line key", () => {
+    expect(settingsFrom(loadConfig(required)).privy).toBeNull();
+    expect(settingsFrom(loadConfig({ ...required, PRIVY_APP_ID: "app" })).privy).toBeNull();
+    const s = settingsFrom(loadConfig({ ...required, PRIVY_APP_ID: "app", PRIVY_VERIFICATION_KEY: "-----BEGIN PUBLIC KEY-----\\nABC\\n-----END PUBLIC KEY-----" }));
+    expect(s.privy).toEqual({ appId: "app", verificationKey: "-----BEGIN PUBLIC KEY-----\nABC\n-----END PUBLIC KEY-----" });
   });
 });

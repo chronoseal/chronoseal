@@ -3,6 +3,7 @@ export type ErrorCode =
   | "UNAUTHENTICATED"
   | "SIWE_INVALID"
   | "NONCE_INVALID"
+  | "PRIVY_INVALID"
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CHANNEL_NOT_FOUND"

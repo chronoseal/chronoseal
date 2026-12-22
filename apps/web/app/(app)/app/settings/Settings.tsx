@@ -135,8 +135,8 @@ function SessionsSetting() {
         </ul>
       )}
       {error ? <p className="t-body-s text-negative" role="alert">{error}</p> : null}
-      <Button variant="secondary" className="self-start" onClick={() => void session.signOut()}>
-        Sign out
+      <Button variant="secondary" className="self-start" onClick={() => void session.disconnect()}>
+        Disconnect
       </Button>
     </section>
   );
