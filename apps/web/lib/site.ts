@@ -22,6 +22,3 @@ export function pageMeta(title: string, description: string, path = "/"): Metada
     twitter: { card: "summary_large_image", title, description, images: [og] },
   };
 }
-
-export const ELIGIBILITY_TEXT =
-  "Chronoseal scores calls on Stock Token prices. Stock Tokens are not available to US persons and are restricted in some countries. Chronoseal never transfers Stock Tokens, but you are responsible for complying with your local rules.";

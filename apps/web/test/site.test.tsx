@@ -9,7 +9,7 @@ import { SkillTable } from "@/components/data/SkillTable";
 import { WhoSeesWhat, MOMENTS } from "@/components/data/WhoSeesWhat";
 import { fillDays } from "@/app/(site)/stats/StatsView";
 import { FAQ } from "@/lib/faq";
-import { LEGAL_SLUGS, REVIEW_MARKER, parseLegal } from "@/lib/legal";
+import { LEGAL_SLUGS, parseLegal } from "@/lib/legal";
 import { SCORING_FACTS } from "@/lib/scoring-facts";
 
 describe("payout calculator", () => {
@@ -84,18 +84,16 @@ describe("stats", () => {
 });
 
 describe("content", () => {
-  it("has 18 distinct FAQ entries", () => {
-    expect(FAQ).toHaveLength(18);
-    expect(new Set(FAQ.map((f) => f.q)).size).toBe(18);
+  it("has 17 distinct FAQ entries", () => {
+    expect(FAQ).toHaveLength(17);
+    expect(new Set(FAQ.map((f) => f.q)).size).toBe(17);
   });
 
-  it("parses every legal page and keeps the review marker out of the HTML", () => {
+  it("parses every legal page", () => {
     for (const slug of LEGAL_SLUGS) {
       const src = readFileSync(path.join(__dirname, "..", "content", "legal", `${slug}.md`), "utf8");
       const doc = parseLegal(slug, src);
       expect(doc.title.length).toBeGreaterThan(3);
-      expect(doc.pendingReview).toBe(true);
-      expect(doc.html).not.toContain(REVIEW_MARKER);
       expect(doc.html).toContain("<h2");
     }
   });

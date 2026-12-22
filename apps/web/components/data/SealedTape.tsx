@@ -70,7 +70,7 @@ function Row({ call, now, fresh }: { call: Call; now: number; fresh: boolean }) 
   );
 }
 
-/** The latest commitments, live. Sealed rows count down to opening; opened rows show their outcome. */
+/** The latest commitments, updated as they land. Sealed rows count down to opening; opened rows show their outcome. */
 export function SealedTape({ rows = 6, className }: { rows?: number; className?: string }) {
   const q = useLatestCalls(rows);
   const [now, setNow] = useState(() => Date.now());
@@ -101,9 +101,9 @@ export function SealedTape({ rows = 6, className }: { rows?: number; className?:
   return (
     <section aria-labelledby="tape-label" className={cn("panel-raised overflow-hidden text-ink", className)}>
       <div className="flex items-center gap-2.5 border-b border-rule px-5 py-4">
-        <span aria-hidden className="live-dot inline-block h-2 w-2 rounded-pill bg-positive" />
+        {calls.length > 0 ? <span aria-hidden className="live-dot inline-block h-2 w-2 rounded-pill bg-positive" /> : null}
         <h2 id="tape-label" className="text-[15px] font-semibold tracking-[-0.01em]">
-          Live calls
+          Latest calls
         </h2>
         <span className="ml-auto text-[13px] text-ink-3">{q.data ? `${sealedCount} sealed now` : ""}</span>
       </div>
