@@ -12,10 +12,11 @@ const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
 // Browser error reports go to the DSN's own host only.
 const sentryConnect = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
 /**
- * Preview only: when SAMPLE_API is set (the Codespaces preview), /v1 on the site's own address is
- * passed to the sample-data server, so one forwarded port serves both. Unset in every real deployment.
+ * Where /v1 (and /assets) on the site's own address are forwarded. API_ORIGIN is the API server's
+ * origin when it runs on its own host, so browsers stay on one origin. SAMPLE_API is the sample-data
+ * server in the Codespaces preview. Both unset: the site doesn't forward anything.
  */
-const sampleApi = process.env.SAMPLE_API ?? "";
+const apiProxy = (process.env.API_ORIGIN || process.env.SAMPLE_API || "").replace(/\/$/, "");
 const wcFrames = walletConnect ? "frame-src https://verify.walletconnect.com https://verify.walletconnect.org" : "frame-src 'none'";
 
 /** Content Security Policy: same-origin scripts and styles, data from the API, no framing. */
@@ -50,8 +51,15 @@ const config: NextConfig = {
     "/legal/[slug]": ["./content/legal/*.md"],
     "/og": ["./node_modules/@fontsource/geist/files/geist-latin-400-normal.woff", "./node_modules/@fontsource/geist/files/geist-latin-600-normal.woff"],
   },
+  // Before the site's own routes, so the hosted-preview handler at app/v1 never shadows the API.
   async rewrites() {
-    return sampleApi ? [{ source: "/v1/:path*", destination: `${sampleApi.replace(/\/$/, "")}/v1/:path*` }] : [];
+    const forward = apiProxy
+      ? [
+          { source: "/v1/:path*", destination: `${apiProxy}/v1/:path*` },
+          { source: "/assets/:path*", destination: `${apiProxy}/assets/:path*` },
+        ]
+      : [];
+    return { beforeFiles: forward, afterFiles: [], fallback: [] };
   },
   async headers() {
     return [

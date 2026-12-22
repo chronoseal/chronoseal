@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { EmptyState, Table, THead, TH, TR, TD, formatBrier, formatInt } from "@chronoseal/ui";
+import { EmptyState, Skeleton, Table, THead, TH, TR, TD, formatBrier, formatInt } from "@chronoseal/ui";
 import { BarChart } from "@/components/data/BarChart";
 import { LedgerLine } from "@/components/data/LedgerLine";
 import { useChannels, useDaily, useStats } from "@/lib/queries";
@@ -50,7 +50,9 @@ export function StatsView() {
   return (
     <div className="flex flex-col gap-16">
       <LedgerLine tone="paper" />
-      {stats.data ? (
+      {stats.isError ? (
+        <EmptyState label="Totals unavailable">Couldn't load the totals. Try again shortly.</EmptyState>
+      ) : stats.data ? (
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
             ["Channels", formatInt(stats.data.channels)],
@@ -84,6 +86,10 @@ export function StatsView() {
         </div>
         {daily.isError ? (
           <EmptyState label="Activity unavailable">Couldn't load daily figures. Try again shortly.</EmptyState>
+        ) : !daily.data ? (
+          <div role="status" aria-label="Loading activity">
+            <Skeleton rows={4} />
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
             <BarChart title="Calls committed per day" labels={chart.labels} series={[{ key: "calls", label: "Calls", color: "var(--chart-1)", values: chart.calls }]} />

@@ -50,9 +50,9 @@ COMPOSE_PROFILES=               # empty: no website on this server
 CADDYFILE=Caddyfile.api         # serve /v1 and /assets only
 ```
 
-Build the website with `NEXT_PUBLIC_API_URL` and `API_INTERNAL_URL` set to `https://api.example.org/v1`
-and `NEXT_PUBLIC_APP_URL` to `https://example.org`. Sign-in cookies work because both addresses are
-on the same site.
+Build the website with `NEXT_PUBLIC_APP_URL=https://example.org`, `NEXT_PUBLIC_API_URL=https://example.org/v1`,
+`API_ORIGIN=https://api.example.org` and `API_INTERNAL_URL=https://api.example.org/v1`. The website then forwards
+`/v1` and `/assets` to the API server, so browsers only talk to the website's own address.
 
 ## Updating
 
