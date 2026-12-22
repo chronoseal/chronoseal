@@ -1,19 +1,50 @@
 {
   "name": "@chronoseal/core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Scoring, commitment and call encoding rules shared by every Chronoseal component",
   "license": "MIT",
+  "homepage": "https://chronoseal.tech/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronoseal/chronoseal.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/chronoseal/chronoseal/issues"
+  },
+  "keywords": [
+    "chronoseal",
+    "scoring",
+    "trading-signals"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "fixtures": "tsx scripts/write-fixtures.ts"
   },
-  "dependencies": { "viem": "^2.30.0" },
-  "devDependencies": { "tsx": "^4.19.0", "typescript": "^5.8.0", "vitest": "^3.1.0", "@types/node": "^22.15.0" }
+  "dependencies": {
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0",
+    "@types/node": "^22.15.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
