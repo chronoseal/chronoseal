@@ -2,11 +2,13 @@ import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import { isHex, type Hex } from "viem";
 import { parseSiweMessage, verifySiweMessage } from "viem/siwe";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { auditLog, channels, sessions, subscriptions, users } from "@chronoseal/db";
 import { SESSION_COOKIE, limit, requireSession } from "../app.js";
 import { hashToken, newNonce, newSessionToken } from "../lib/crypto.js";
 import { ApiError } from "../lib/errors.js";
+import { verifiedWallets } from "../lib/privy.js";
 import { Address } from "../lib/schemas.js";
 
 export const SIGN_IN_STATEMENT = "Sign in to Chronoseal. This does not send a transaction or cost gas.";
@@ -94,21 +96,52 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       if (!valid) throw siweInvalid("The signature does not match the address in the message.");
 
-      const token = newSessionToken();
-      const id = hashToken(settings.sessionPepper, token);
-      const expiresAt = new Date(now.getTime() + SESSION_TTL_MS[kind]);
-      await db.transaction(async (tx) => {
-        await tx.insert(users).values({ address, createdAt: now, lastSeenAt: now }).onConflictDoUpdate({ target: users.address, set: { lastSeenAt: now } });
-        await tx.insert(sessions).values({ id, address, kind, createdAt: now, expiresAt, userAgent: req.headers["user-agent"]?.slice(0, 300) ?? null, ipHash: req.ipHash });
-        await tx.insert(auditLog).values({ actor: address, action: "session.create", target: id.slice(0, 16), meta: { kind }, ipHash: req.ipHash, at: now });
-      });
-      if (kind === "browser") {
-        reply.setCookie(SESSION_COOKIE, token, { httpOnly: true, secure: settings.cookieSecure, sameSite: "lax", path: "/", expires: expiresAt });
-        return { address, kind, expiresAt: expiresAt.toISOString() };
-      }
-      return { address, kind, token, expiresAt: expiresAt.toISOString() };
+      return startSession(req, reply, address, kind, "siwe");
     },
   );
+
+  app.post(
+    "/v1/auth/privy",
+    {
+      schema: {
+        tags: ["auth"],
+        summary: "Start a browser session from a Privy wallet login",
+        description: "Takes the Privy identity token issued when the wallet connected and signed in through Privy, and the connected address. Sets the same HttpOnly session cookie as /v1/auth/verify.",
+        body: z.object({ identityToken: z.string().min(1).max(20_000), address: Address }).strict(),
+      },
+    },
+    async (req, reply) => {
+      await limit(req, reply, "auth-privy", req.ipHash, 10, 60_000, "closed");
+      if (!settings.privy) throw new ApiError(404, "NOT_FOUND", "Wallet login through Privy isn't set up on this server.");
+      let wallets: string[];
+      try {
+        wallets = await verifiedWallets(req.body.identityToken, settings.privy, app.now());
+      } catch (e) {
+        req.log.info({ err: e }, "privy identity token rejected");
+        throw new ApiError(401, "PRIVY_INVALID", "The wallet login could not be confirmed. Connect again.");
+      }
+      const address = req.body.address;
+      if (!wallets.includes(address)) throw new ApiError(401, "PRIVY_INVALID", "This wallet isn't the one that logged in. Connect again.");
+      return startSession(req, reply, address, "browser", "privy");
+    },
+  );
+
+  async function startSession(req: FastifyRequest, reply: FastifyReply, address: string, kind: "browser" | "agent", via: "siwe" | "privy") {
+    const now = app.now();
+    const token = newSessionToken();
+    const id = hashToken(settings.sessionPepper, token);
+    const expiresAt = new Date(now.getTime() + SESSION_TTL_MS[kind]);
+    await db.transaction(async (tx) => {
+      await tx.insert(users).values({ address, createdAt: now, lastSeenAt: now }).onConflictDoUpdate({ target: users.address, set: { lastSeenAt: now } });
+      await tx.insert(sessions).values({ id, address, kind, createdAt: now, expiresAt, userAgent: req.headers["user-agent"]?.slice(0, 300) ?? null, ipHash: req.ipHash });
+      await tx.insert(auditLog).values({ actor: address, action: "session.create", target: id.slice(0, 16), meta: { kind, via }, ipHash: req.ipHash, at: now });
+    });
+    if (kind === "browser") {
+      reply.setCookie(SESSION_COOKIE, token, { httpOnly: true, secure: settings.cookieSecure, sameSite: "lax", path: "/", expires: expiresAt });
+      return { address, kind, expiresAt: expiresAt.toISOString() };
+    }
+    return { address, kind, token, expiresAt: expiresAt.toISOString() };
+  }
 
   app.post("/v1/auth/logout", { schema: { tags: ["auth"], summary: "End the current session" } }, async (req, reply) => {
     if (req.session) {

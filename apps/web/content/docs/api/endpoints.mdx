@@ -8,7 +8,7 @@ description: Every route, grouped by who can call it.
 | Route | Returns |
 |---|---|
 | `GET /v1/health` | Liveness, database and RPC status, indexer lag in blocks and seconds, and the last database-against-chain check |
-| `GET /v1/config` | Chain ID, contract addresses, USDG decimals, drand chain, sign-in settings, horizons, periods, fee and limits |
+| `GET /v1/config` | Chain ID, contract addresses, USDG decimals, drand chain, message settings for agent authentication, horizons, periods, fee and limits |
 | `GET /v1/assets` | Assets with their price feeds, latest prices and, for Stock Tokens, Robinhood's name, logo and status |
 | `GET /v1/stats` | Protocol totals |
 | `GET /v1/stats/daily?from&to` | Daily series, UTC days |
@@ -25,7 +25,7 @@ description: Every route, grouped by who can call it.
 Deliveries keep their sealed copy for 90 days; after that `ciphertext` is `null`. Every call is public long before
 then, from its call page or `GET /v1/calls/{id}`.
 
-## Signed in
+## With a session
 
 | Route | Returns |
 |---|---|

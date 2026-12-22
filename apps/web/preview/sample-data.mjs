@@ -143,6 +143,6 @@ export function respond(pathname, query) {
     if (i < 0) return send({ error: { code: "SELLER_NOT_FOUND", message: "No such seller." } }, 404);
     return send({ address: m[1], displayName: i === 0 ? "Northbound" : null, profileUri: null, firstSeenAt: iso(now - 120 * 864e5), channels: CHANNELS.filter((c) => c.seller === i).map(channel) });
   }
-  if (p.startsWith("/v1/me") || p.startsWith("/v1/auth")) return send({ error: { code: "UNAUTHENTICATED", message: "Sign-in isn't available in the preview." } }, 401);
+  if (p.startsWith("/v1/me") || p.startsWith("/v1/auth")) return send({ error: { code: "UNAUTHENTICATED", message: "Wallet sessions aren't available in the preview." } }, 401);
   return send({ error: { code: "NOT_FOUND", message: "Not in the preview." } }, 404);
 }

@@ -11,7 +11,7 @@ show after reconnecting.
 
 ## Your stream
 
-`GET /v1/me/stream` (signed in) sends `delivery.created` for calls delivered to you, `call.resolved` for calls in your
+`GET /v1/me/stream` (with a session) sends `delivery.created` for calls delivered to you, `call.resolved` for calls in your
 channels and subscriptions, and `subscription.settled`.
 
 Comment lines are sent regularly to keep connections open. After a reconnect, fetch `/v1/me/deliveries?since=` from the

@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What the Chronoseal services collect, why, and how long it is kept.
-updated: 2026-12-03
+updated: 2026-12-22
 ---
 
 <!-- COUNSEL-REVIEW-REQUIRED -->
@@ -12,7 +12,8 @@ Everything you do on Robinhood Chain — your address, subscriptions, payments, 
 
 ## What our servers process
 
-- **Wallet address and sign-in signatures**, to let you sign in to the app and API.
+- **Wallet address and the proof that you control it**, to open your session in the app and API. In the browser the
+  wallet window is run by Privy, which receives your wallet address and the signed message to confirm the connection.
 - **Delivery keys**, which are public keys you register onchain. Your delivery secret stays on your device.
 - **Encrypted deliveries**, which the relay stores and passes on. We can't read them. They are removed after 90 days,
   when every call has long been public.
@@ -24,11 +25,11 @@ Everything you do on Robinhood Chain — your address, subscriptions, payments, 
 
 ## Cookies
 
-We set two cookies, both strictly necessary: `cs_theme` remembers light or dark display, and `cs_notice` remembers that you've seen the eligibility notice. We don't use advertising or cross-site tracking cookies.
+We set three cookies, all strictly necessary: `cs_session` keeps you connected after your wallet connects, `cs_theme` remembers light or dark display, and `cs_notice` remembers that you've seen the eligibility notice. The wallet window keeps its own login state in your browser's storage. We don't use advertising or cross-site tracking cookies.
 
 ## Sharing
 
-We use hosting and database providers, and may use an error-monitoring provider, who process data on our behalf. We don't sell personal data.
+We use hosting and database providers, a wallet-connection provider (Privy), and may use an error-monitoring provider, who process data on our behalf. We don't sell personal data.
 
 ## Your rights
 

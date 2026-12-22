@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { useQueryClient } from "@tanstack/react-query";
 import { erc20Abi, parseEventLogs, type Address } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
@@ -142,7 +141,6 @@ export function SubscribeDialog({ c }: { c: Channel }) {
   const [open, setOpen] = useState(false);
   const [subId, setSubId] = useState<bigint | null>(null);
   const { isConnected, chainId } = useAccount();
-  const { openConnectModal } = useConnectModal();
   const dk = useDeliveryKey();
   const session = useSession();
   const qc = useQueryClient();
@@ -164,9 +162,9 @@ export function SubscribeDialog({ c }: { c: Channel }) {
           <p className="t-body">Connect the wallet that will pay and receive the calls.</p>
           <Button
             onClick={() => {
-              // The wallet picker is its own modal; close this one so it can take focus.
+              // The wallet window is its own modal; close this one so it can take focus.
               setOpen(false);
-              openConnectModal?.();
+              session.connect();
             }}
           >
             Connect wallet
@@ -188,11 +186,6 @@ export function SubscribeDialog({ c }: { c: Channel }) {
       ) : (
         <div className="flex flex-col gap-4">
           <p className="t-body">Subscription #{subId?.toString()} is active. Calls start arriving with the seller's next commit.</p>
-          {session.ready ? null : (
-            <Button variant="secondary" onClick={() => void session.signIn()} disabled={session.signingIn}>
-              {session.signingIn ? "Check your wallet…" : "Sign in to read calls here"}
-            </Button>
-          )}
           <Link href="/app/inbox" className="underline">
             Open your inbox
           </Link>

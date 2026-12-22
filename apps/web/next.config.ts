@@ -4,10 +4,17 @@ import { createMDX } from "fumadocs-mdx/next";
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1";
 const apiOrigin = new URL(api).origin;
 const rpcOrigin = new URL(process.env.NEXT_PUBLIC_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com").origin;
-const walletConnect = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "") !== "";
-// WalletConnect relays, its wallet registry and the verify frame, only when a project is configured.
-const wcConnect = walletConnect ? " https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://*.reown.com wss://*.reown.com" : "";
-const wcImages = walletConnect ? " https://*.walletconnect.com https://*.reown.com" : "";
+/**
+ * Wallet connection runs through Privy when an app is configured: Privy's login frame and API, its bot
+ * check, WalletConnect for phone wallets (relays, wallet registry, verify frame) and Coinbase Wallet.
+ */
+const wallets = (process.env.NEXT_PUBLIC_PRIVY_APP_ID ?? "") !== "" && process.env.NEXT_PUBLIC_PREVIEW !== "1";
+const walletScripts = wallets ? " https://challenges.cloudflare.com" : "";
+const walletConnect = wallets
+  ? " https://auth.privy.io https://*.rpc.privy.systems https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://*.reown.com wss://*.reown.com https://*.web3modal.org wss://www.walletlink.org https://*.coinbase.com"
+  : "";
+const walletImages = wallets ? " https://*.walletconnect.com https://*.reown.com https://*.web3modal.org" : "";
+const walletFrames = wallets ? "https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://challenges.cloudflare.com" : "";
 const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
 // Browser error reports go to the DSN's own host only.
 const sentryConnect = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
@@ -17,17 +24,19 @@ const sentryConnect = sentryDsn ? ` ${new URL(sentryDsn).origin}` : "";
  * server in the Codespaces preview. Both unset: the site doesn't forward anything.
  */
 const apiProxy = (process.env.API_ORIGIN || process.env.SAMPLE_API || "").replace(/\/$/, "");
-const wcFrames = walletConnect ? "frame-src https://verify.walletconnect.com https://verify.walletconnect.org" : "frame-src 'none'";
 
-/** Content Security Policy: same-origin scripts and styles, data from the API, no framing. */
+/** Content Security Policy: same-origin scripts and styles, data from the API and the wallet services, no framing of the site. */
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+  "script-src 'self' 'unsafe-inline'" + walletScripts + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${wcImages}`,
+  `img-src 'self' data: blob:${walletImages}`,
   "font-src 'self'",
-  `connect-src 'self' ${apiOrigin} ${rpcOrigin}${wcConnect}${sentryConnect}`,
-  wcFrames,
+  `connect-src 'self' ${apiOrigin} ${rpcOrigin}${walletConnect}${sentryConnect}`,
+  walletFrames ? `frame-src ${walletFrames}` : "frame-src 'none'",
+  walletFrames ? `child-src ${walletFrames}` : "child-src 'none'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

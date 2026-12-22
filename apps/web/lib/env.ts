@@ -9,7 +9,11 @@ export const env = {
   githubUrl: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/chronoseal/chronoseal",
   /** Robinhood Chain RPC for reads and transaction simulation in the browser. */
   rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com",
-  /** WalletConnect project; without one only browser-extension wallets are offered. */
+  /** Privy app for wallet login (public ID from the Privy dashboard); without one wallets are switched off. */
+  privyAppId: process.env.NEXT_PUBLIC_PRIVY_APP_ID ?? "",
+  /** Optional Privy app client ID, for per-environment settings in Privy. */
+  privyClientId: process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID ?? "",
+  /** Optional own WalletConnect project for phone wallets; Privy uses its own when empty. */
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "",
   /** Chainlink L2 sequencer uptime feed; without one the sequencer banner stays hidden. */
   sequencerFeed: process.env.NEXT_PUBLIC_SEQUENCER_UPTIME_FEED ?? "",
