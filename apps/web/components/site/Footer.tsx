@@ -50,8 +50,7 @@ export function Footer() {
           <ContractAddresses />
         </div>
         <div className="flex flex-col gap-2 py-8 text-[13px] text-night-ink-2 md:flex-row md:gap-8">
-          <span>Not affiliated with Robinhood Markets, Inc.</span>
-          <span>Chronoseal does not provide investment advice.</span>
+          <span>Not affiliated with Robinhood Markets, Inc. Not investment advice.</span>
           <span className="md:ml-auto">© {new Date().getUTCFullYear()} Chronoseal</span>
         </div>
       </div>

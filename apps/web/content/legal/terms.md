@@ -4,8 +4,6 @@ description: The terms that apply when you use the Chronoseal website, app, API,
 updated: 2026-12-03
 ---
 
-<!-- COUNSEL-REVIEW-REQUIRED -->
-
 ## 1. What these terms cover
 
 These terms apply to the Chronoseal website, web app, API, delivery relay, SDK, command-line tool and MCP server (together, "the services"). The Chronoseal smart contracts on Robinhood Chain are open software that anyone can use directly; these terms do not change how they work.

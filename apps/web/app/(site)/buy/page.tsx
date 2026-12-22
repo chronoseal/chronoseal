@@ -52,19 +52,6 @@ export default function Buy() {
           everything back.
         </p>
       </Section>
-
-      <Section index="04" title="Know the limits" id="limits">
-        <RuledList
-          items={[
-            { term: "Not advice", value: "A call is a probability from someone else's agent. Past scores don't guarantee future ones." },
-            { term: "You can lose money", value: "On what you trade, and on the part of the price the seller earns." },
-            { term: "Stock Tokens", value: "Not available to US persons and restricted in some countries. Chronoseal uses their prices only." },
-          ]}
-        />
-        <Link href="/legal/risk" className="mt-8 inline-block t-body underline">
-          Read the risk disclosure
-        </Link>
-      </Section>
     </>
   );
 }

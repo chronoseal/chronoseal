@@ -21,7 +21,7 @@ export default function Security() {
 
       <Section index="01" title="Contracts" id="contracts">
         <p className="mb-6 t-body text-ink-2 measure">
-          Three contracts on Robinhood Chain, verified on the explorer. None of them can be upgraded or paused.
+          Three contracts on Robinhood Chain, with their source code verified on Sourcify as an exact match. None of them can be upgraded or paused.
         </p>
         <ContractAddresses />
       </Section>

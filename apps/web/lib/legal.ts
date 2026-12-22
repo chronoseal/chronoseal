@@ -4,7 +4,6 @@ import { Marked } from "marked";
 
 export const LEGAL_SLUGS = ["terms", "privacy", "risk", "eligibility"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
-export const REVIEW_MARKER = "<!-- COUNSEL-REVIEW-REQUIRED -->";
 
 export interface LegalDoc {
   slug: LegalSlug;
@@ -12,7 +11,6 @@ export interface LegalDoc {
   description: string;
   updated: string;
   html: string;
-  pendingReview: boolean;
 }
 
 const marked = new Marked({ gfm: true });
@@ -39,8 +37,7 @@ export function parseLegal(slug: LegalSlug, source: string): LegalDoc {
     title: meta.title!,
     description: meta.description!,
     updated: meta.updated!,
-    pendingReview: body.includes(REVIEW_MARKER),
-    html: marked.parse(body.replace(REVIEW_MARKER, ""), { async: false }) as string,
+    html: marked.parse(body, { async: false }) as string,
   };
 }
 

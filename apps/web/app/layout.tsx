@@ -5,7 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { FooterGate } from "@/components/site/FooterGate";
 import { Header } from "@/components/site/Header";
 import { MainArea } from "@/components/site/MainArea";
-import { EligibilityNotice, PreviewBanner, StaleBanner } from "@/components/site/Notices";
+import { PreviewBanner, StaleBanner } from "@/components/site/Notices";
 import { SequencerBanner, WrongNetworkBanner } from "@/components/wallet/NetworkBanners";
 import { WalletButton } from "@/components/wallet/WalletButton";
 import { env } from "@/lib/env";
@@ -43,7 +43,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <FooterGate>
             <Footer />
           </FooterGate>
-          <EligibilityNotice />
         </Providers>
       </body>
     </html>

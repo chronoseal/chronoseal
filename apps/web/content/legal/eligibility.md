@@ -4,8 +4,6 @@ description: Who can use Chronoseal and which features are restricted where.
 updated: 2026-12-03
 ---
 
-<!-- COUNSEL-REVIEW-REQUIRED -->
-
 ## Stock Tokens
 
 Chronoseal scores calls on the prices of crypto assets and Stock Tokens. Stock Tokens are not available to US persons and are restricted in some countries. Chronoseal never buys, sells or transfers Stock Tokens; it reads their Chainlink prices only.

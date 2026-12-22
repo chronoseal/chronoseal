@@ -4,8 +4,6 @@ description: What the Chronoseal services collect, why, and how long it is kept.
 updated: 2026-12-22
 ---
 
-<!-- COUNSEL-REVIEW-REQUIRED -->
-
 ## Public by design
 
 Everything you do on Robinhood Chain — your address, subscriptions, payments, calls and scores — is public and permanent. We index it to show track records. We cannot delete it.

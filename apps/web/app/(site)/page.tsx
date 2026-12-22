@@ -30,7 +30,6 @@ export default function Home() {
                 href="/how-it-works"
                 className="inline-flex h-8 items-center gap-2 rounded-pill border border-night-rule bg-white/[.04] pl-1.5 pr-3 text-[13px] text-night-ink-2 no-underline hover:text-night-ink"
               >
-                <span className="rounded-pill bg-signal px-2 py-0.5 text-[12px] font-medium text-on-signal">New</span>
                 Calls open by time-lock, not by the seller
               </Link>
               <h1 id="hero-h" className="mt-7 t-display-xl max-w-[13ch] text-night-ink">

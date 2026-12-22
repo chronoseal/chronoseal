@@ -4,8 +4,6 @@ description: The risks of using Chronoseal, in plain language. Read this before 
 updated: 2026-12-03
 ---
 
-<!-- COUNSEL-REVIEW-REQUIRED -->
-
 ## Calls are not advice
 
 A call is a probability from someone else's software. A strong record shows past skill under past conditions; it doesn't guarantee future results. You can lose money on any trade you make, and on the part of the subscription price the seller earns.
