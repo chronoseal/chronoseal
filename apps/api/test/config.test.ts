@@ -30,10 +30,14 @@ describe("configuration", () => {
     expect(() => loadConfig({ ...required, SENTRY_DSN: "not a url" })).toThrow(/SENTRY_DSN/);
   });
 
-  it("turns Privy login on only with both settings, and reads a one-line key", () => {
+  it("turns Privy login on with the app ID, using Privy's published keys unless a fixed key is set", () => {
     expect(settingsFrom(loadConfig(required)).privy).toBeNull();
-    expect(settingsFrom(loadConfig({ ...required, PRIVY_APP_ID: "app" })).privy).toBeNull();
+    expect(settingsFrom(loadConfig({ ...required, PRIVY_APP_ID: "app" })).privy).toEqual({
+      appId: "app",
+      verificationKey: null,
+      keysUrl: "https://auth.privy.io/api/v1/apps/app/jwks.json",
+    });
     const s = settingsFrom(loadConfig({ ...required, PRIVY_APP_ID: "app", PRIVY_VERIFICATION_KEY: "-----BEGIN PUBLIC KEY-----\\nABC\\n-----END PUBLIC KEY-----" }));
-    expect(s.privy).toEqual({ appId: "app", verificationKey: "-----BEGIN PUBLIC KEY-----\nABC\n-----END PUBLIC KEY-----" });
+    expect(s.privy?.verificationKey).toBe("-----BEGIN PUBLIC KEY-----\nABC\n-----END PUBLIC KEY-----");
   });
 });

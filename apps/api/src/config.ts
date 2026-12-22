@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { privyKeysUrl, type PrivySettings } from "./lib/privy.js";
 
 const hexKey = z.string().regex(/^[0-9a-fA-F]{64}$/, "must be 32 bytes of hex");
 const bool = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
@@ -32,9 +33,12 @@ const schema = z.object({
   DRAND_CHAIN_HASH: z.string().default("52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"),
   STALE_AFTER_MS: z.coerce.number().int().positive().default(60_000),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
-  /** Privy app for wallet login in the browser; both unset switches that login off. */
+  /** Privy app for wallet login in the browser; unset switches that login off. */
   PRIVY_APP_ID: z.string().optional(),
-  /** Privy's public verification key (PEM, from the Privy dashboard); "\n" may stand for line breaks. */
+  /**
+   * Optional fixed public verification key (PEM, from the Privy dashboard; "\n" may stand for line
+   * breaks). Unset: the keys Privy publishes for the app are used, which follows key rotation.
+   */
   PRIVY_VERIFICATION_KEY: z.string().optional(),
   SENTRY_DSN: z.string().url().optional(),
   SENTRY_ENVIRONMENT: z.string().default("production"),
@@ -67,7 +71,7 @@ export interface ApiSettings {
   explorerUrl: string;
   drandChainHash: string;
   /** Wallet login through Privy; null when it isn't configured. */
-  privy: { appId: string; verificationKey: string } | null;
+  privy: PrivySettings | null;
 }
 
 export function settingsFrom(cfg: ApiConfig): ApiSettings {
@@ -84,7 +88,8 @@ export function settingsFrom(cfg: ApiConfig): ApiSettings {
     staleAfterMs: cfg.STALE_AFTER_MS,
     explorerUrl: cfg.EXPLORER_URL,
     drandChainHash: cfg.DRAND_CHAIN_HASH,
-    privy:
-      cfg.PRIVY_APP_ID && cfg.PRIVY_VERIFICATION_KEY ? { appId: cfg.PRIVY_APP_ID, verificationKey: cfg.PRIVY_VERIFICATION_KEY.replace(/\\n/g, "\n") } : null,
+    privy: cfg.PRIVY_APP_ID
+      ? { appId: cfg.PRIVY_APP_ID, verificationKey: cfg.PRIVY_VERIFICATION_KEY?.replace(/\\n/g, "\n") ?? null, keysUrl: privyKeysUrl(cfg.PRIVY_APP_ID) }
+      : null,
   };
 }

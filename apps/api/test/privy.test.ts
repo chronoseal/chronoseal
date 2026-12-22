@@ -1,25 +1,49 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { SignJWT, exportSPKI, generateKeyPair, type CryptoKey } from "jose";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { SignJWT, exportJWK, exportSPKI, generateKeyPair, type CryptoKey } from "jose";
 import { auditLog, sessions } from "@chronoseal/db";
 import { ORIGIN, makeApi, nextIp, wallet, type TestApi } from "./helpers.js";
 
 const APP_ID = "test-privy-app";
 let t: TestApi;
 let off: TestApi;
+let published: TestApi;
+let keyServer: Server;
 let signer: CryptoKey;
 let stranger: CryptoKey;
+let rotated: { privateKey: CryptoKey; kid: string };
+let current: { privateKey: CryptoKey; kid: string };
 
 beforeAll(async () => {
   const pair = await generateKeyPair("ES256");
   signer = pair.privateKey;
   stranger = (await generateKeyPair("ES256")).privateKey;
-  t = await makeApi({ privy: { appId: APP_ID, verificationKey: await exportSPKI(pair.publicKey) } });
+  t = await makeApi({ privy: { appId: APP_ID, verificationKey: await exportSPKI(pair.publicKey), keysUrl: "http://127.0.0.1:9/unused" } });
   off = await makeApi();
+  // Privy publishes several keys at once while it rotates them; tokens name theirs with "kid".
+  const a = await generateKeyPair("ES256");
+  const b = await generateKeyPair("ES256");
+  rotated = { privateKey: a.privateKey, kid: "old" };
+  current = { privateKey: b.privateKey, kid: "new" };
+  const keys = [
+    { ...(await exportJWK(a.publicKey)), kid: "old", alg: "ES256", use: "sig" },
+    { ...(await exportJWK(b.publicKey)), kid: "new", alg: "ES256", use: "sig" },
+  ];
+  keyServer = createServer((_req, res) => {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ keys }));
+  });
+  await new Promise<void>((r) => keyServer.listen(0, "127.0.0.1", r));
+  const { port } = keyServer.address() as AddressInfo;
+  published = await makeApi({ privy: { appId: APP_ID, verificationKey: null, keysUrl: `http://127.0.0.1:${port}/jwks.json` } });
 });
 afterAll(async () => {
   await t?.close();
   await off?.close();
+  await published?.close();
+  await new Promise((r) => keyServer?.close(r));
 });
 
 interface Linked {
@@ -29,10 +53,10 @@ interface Linked {
   connector_type?: string;
 }
 
-async function identityToken(accounts: Linked[], o: { key?: CryptoKey; audience?: string; issuer?: string; expiresInS?: number } = {}) {
+async function identityToken(accounts: Linked[], o: { key?: CryptoKey; kid?: string; audience?: string; issuer?: string; expiresInS?: number } = {}) {
   const iat = Math.floor(t.clock.now.getTime() / 1000);
   return new SignJWT({ linked_accounts: JSON.stringify(accounts) })
-    .setProtectedHeader({ alg: "ES256" })
+    .setProtectedHeader(o.kid ? { alg: "ES256", kid: o.kid } : { alg: "ES256" })
     .setSubject("did:privy:test-user")
     .setIssuer(o.issuer ?? "privy.io")
     .setAudience(o.audience ?? APP_ID)
@@ -91,6 +115,19 @@ describe("wallet login through Privy", () => {
     const a = wallet();
     const r = await login(t, { identityToken: await identityToken([ext(a.address)]), address: a.address }, { origin: "https://evil.example" });
     expect(r.statusCode).toBe(403);
+  });
+
+  it("checks tokens against every key Privy publishes for the app", async () => {
+    for (const k of [current, rotated]) {
+      const a = wallet();
+      const r = await login(published, { identityToken: await identityToken([ext(a.address)], { key: k.privateKey, kid: k.kid }), address: a.address });
+      expect(r.statusCode).toBe(200);
+      expect(r.json().address).toBe(a.address.toLowerCase());
+    }
+    const a = wallet();
+    const forged = await login(published, { identityToken: await identityToken([ext(a.address)], { key: stranger, kid: "new" }), address: a.address });
+    expect(forged.statusCode).toBe(401);
+    expect(forged.json().error.code).toBe("PRIVY_INVALID");
   });
 
   it("is off when no Privy app is configured", async () => {
